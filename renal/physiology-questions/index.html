@@ -140,10 +140,20 @@ section.sec{scroll-margin-top:env(safe-area-inset-top,0px)}
 .badge.new{color:var(--amber);border-color:var(--amber);background:var(--amber-soft);font-weight:600}
 .qimgs{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 2px}
 .qimgs .qimg{margin:0;cursor:zoom-in;background:#fff}
-body.sem .q:not(.y26),body.calc .q:not(.calc),body.staronly .q:not(.starred){display:none}
-.sub.fx,section.sec.fx{display:none}
-.q.sx{display:none!important}
-.empty{font-family:var(--sans);color:var(--ink-3);padding:28px 0;text-align:center}
+/* Nov 29: each topic = its core questions, then a "More questions" dropdown (repeats, harder versions, niche points) that opens in place */
+.t2{margin:16px 0 6px}
+.t2btn{display:flex;width:100%;align-items:baseline;flex-wrap:wrap;gap:4px 10px;text-align:left;font-family:var(--sans);font-size:.88rem;font-weight:700;color:var(--accent);background:var(--panel);border:1px dashed var(--accent);border-radius:8px;padding:10px 14px;cursor:pointer}
+.t2btn:hover{background:var(--accent-soft)}
+.t2btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.t2btn .t2n{font-weight:400;font-size:.8rem;color:var(--ink-2)}
+.t2btn::after{content:"Show \25BE";margin-left:auto;font-size:.76rem;font-weight:600}
+.t2.open>.t2btn::after{content:"Hide \25B4"}
+.t2.open>.t2btn{border-style:solid}
+.t2body{border-left:3px solid var(--rule-2);padding-left:14px;margin:6px 0 0 4px}
+.t2body .q:last-child{border-bottom:0}
+.t2body .qn{color:var(--ink-3);font-weight:600}
+.like{font-family:var(--sans);font-size:.72rem;font-weight:600;color:var(--accent);border:1px dashed var(--accent);border-radius:999px;padding:0 8px;white-space:nowrap}
+.like.other{color:var(--ink-3);border-color:var(--rule-2)}
 .foot{font-family:var(--sans);font-size:.8rem;color:var(--ink-3);margin-top:40px;border-top:1px solid var(--rule);padding-top:12px}
 #lb{overflow:auto;cursor:zoom-out}
 #lb.zoom{display:block;cursor:zoom-out}
@@ -214,21 +224,16 @@ details.notes[open]>summary{border-bottom:1px solid var(--rule)}
   <h1>Renal Physiology Questions</h1>
   <div class="tally" id="tally"></div>
   <div class="controls">
-    <button class="btn" id="semonly" type="button" aria-pressed="false" title="Only the questions given this year on Canvas: quizzes, lectures, discussion sessions, problem sets and the exam tool kit">2026 Canvas only <span class="cnt" id="semcnt"></span></button>
-    <button class="btn" id="calconly" type="button" aria-pressed="false" title="Only the questions that use an equation">Equations only <span class="cnt" id="calccnt"></span></button>
-    <button class="btn" id="staronly" type="button" aria-pressed="false">★ Starred only <span class="cnt" id="starcnt"></span></button>
     <button class="btn" id="reset" type="button">Clear my answers</button>
-    <input id="q" type="search" placeholder="Search the questions" aria-label="Search the questions">
   </div>
 </header>
 <nav class="toc" id="toc" aria-label="Topics"></nav>
 <div id="body"></div>
-<p class="empty" id="empty" hidden>No questions match.</p>
 <p class="foot" id="foot"></p>
 </main>
 <button class="btn floatreset" id="reset2" type="button" hidden>Clear my answers</button>
 
-<script src="data.js?v=ce9dc03b"></script>
+<script src="data.js?v=17a8fe01"></script>
 <script>
 (function(){
 const D=window.PDQ, KEY="renalphys";
@@ -237,7 +242,7 @@ let done=store.get(KEY+"-done")||{}, stars=store.get(KEY+"-stars")||{}, ord=stor
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const strip=h=>String(h).replace(/<[^>]+>/g,"").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"');
-const byId={}; D.q.forEach((q,i)=>{byId[q.id]=q;q.n=i+1;q.find=strip(q.s+" "+q.o.join(" ")).toLowerCase().replace(/[−–]/g,"-");(q.sl||[]).forEach(s=>s.capt=strip(s.cap));});
+const byId={}; D.q.forEach(q=>{byId[q.id]=q;(q.sl||[]).forEach(s=>s.capt=strip(s.cap));});
 const L="ABCDEFGH";
 function rnd(n){ try{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n}catch(e){return Math.floor(Math.random()*n)} }
 function fixedOrder(q){ return q.pin||q.o.length<3; }   // true/false and pinned sets keep their order
@@ -246,11 +251,11 @@ function shuffled(q,avoid){ const n=q.o.length, base=[...Array(n).keys()]; if(fi
 function order(q){ const o=ord[q.id]; return (o&&o.length===q.o.length&&!fixedOrder(q))?o:[...Array(q.o.length).keys()]; }
 
 function optsHTML(q){ return order(q).map((oi,pos)=>`<button class="opt" type="button" data-i="${oi}"><span class="l">${L[pos]}</span><span class="t">${q.o[oi]}</span></button>`).join(""); }
-function card(q){
+function card(q,num,tag){
   const b=q.src.slice(0,3).map(s=>`<span class="badge${s.y?" sem":""}${s.nw?" new":""}" title="${esc(s.n)}">${esc(s.t)}</span>`).join("")+(q.src.length>3?`<span class="badge">+${q.src.length-3}</span>`:"");
   const im=q.img&&q.img.length?`<div class="qimgs">${q.img.map(f=>`<img class="qimg zoomable" loading="lazy" src="${esc(f)}" alt="Question picture">`).join("")}</div>`:"";
   const au=q.au&&q.au.length?`<div class="auds">${q.au.map((a,i)=>`<label><span class="at" data-t="${esc(a.t)}" data-n="${q.au.length>1?"Recording "+(i+1):"Recording"}">${q.au.length>1?"Recording "+(i+1):"Recording"}</span><audio controls preload="none" src="${esc(a.f)}"></audio></label>`).join("")}</div>`:"";
-  return `<article class="q${stars[q.id]?" starred":""}${q.y?" y26":""}${q.calc?" calc":""}" data-id="${esc(q.id)}"><header><span class="qn">${q.n}</span>${b}<button class="star" type="button" aria-pressed="${!!stars[q.id]}" aria-label="Star this question" title="Star">${stars[q.id]?"★":"☆"}</button></header>
+  return `<article class="q${stars[q.id]?" starred":""}" data-id="${esc(q.id)}"><header><span class="qn">${num}</span>${tag||""}${b}<button class="star" type="button" aria-pressed="${!!stars[q.id]}" aria-label="Star this question" title="Star">${stars[q.id]?"★":"☆"}</button></header>
     <div class="stem">${q.s}</div>${im}${au}<div class="opts">${optsHTML(q)}</div><div class="verdict" hidden></div><div class="reveal" hidden></div></article>`; }
 
 function answer(el,q,picked){
@@ -275,51 +280,50 @@ function resetCard(el,q,reshuffle){
   el.querySelector(".opts").innerHTML=optsHTML(q);
 }
 function score(){ $("#reset2").hidden=!Object.keys(done).some(k=>byId[k]); }   // no score display (removed at his request); only shows the floating Clear button once something is answered
-function starCount(){ const n=Object.keys(stars).filter(k=>byId[k]).length; $("#starcnt").textContent=n?"("+n+")":""; }
 
-// ---- render
-const nsem=D.q.filter(q=>q.y).length;
-$("#tally").innerHTML=`<span><b>${D.q.length}</b> questions</span><span><b>${nsem}</b> from this year's Canvas</span><span><b>${D.q.filter(q=>q.calc).length}</b> use an equation</span>${D.q.some(q=>q.nw)?`<span><b>${D.q.filter(q=>q.nw).length}</b> new, written for outline points</span>`:""}<span><b>${D.secs.reduce((a,s)=>a+s.subs.length,0)}</b> topics</span>`;
-$("#semcnt").textContent="("+nsem+")"; $("#calccnt").textContent="("+D.q.filter(q=>q.calc).length+")";
+// ---- render (Nov 29: no filters; core questions numbered 1..N, the rest in a closed "More questions" dropdown at the end of each topic)
+const T2=store.get(KEY+"-t2")||{};
+const core=D.q.filter(q=>q.t!==2), nmore=D.q.length-core.length, num={};
+core.forEach((q,i)=>num[q.id]=i+1);
+$("#tally").innerHTML=`<span><b>${core.length}</b> questions</span><span><b>${nmore}</b> more in the dropdowns</span><span><b>${D.secs.reduce((a,s)=>a+s.subs.length,0)}</b> topics</span>`;
 let toc="<h3>Topics</h3><ol>", html="";
 D.secs.forEach((S,si)=>{
-  const qs=D.q.filter(q=>q.sec===S.k); if(!qs.length) return;
-  toc+=`<li><a href="#s-${S.k}"><span class="id">${si+1}</span>${esc(S.t)}</a><span class="n">${qs.length}</span><span class="subs">${S.subs.map(u=>`<a href="#u-${u.k}">${esc(u.t)}</a>`).join('<span class="dot">·</span>')}</span></li>`;
-  html+=`<section class="sec" id="s-${S.k}"><div class="sechead"><h2><span class="id">${si+1}</span>${esc(S.t)}</h2><span class="n">${qs.length} questions</span></div>`;
+  const qs=D.q.filter(q=>q.sec===S.k); if(!qs.length) return; const nc=qs.filter(q=>q.t!==2).length;
+  toc+=`<li><a href="#s-${S.k}"><span class="id">${si+1}</span>${esc(S.t)}</a><span class="n">${nc}</span><span class="subs">${S.subs.map(u=>`<a href="#u-${u.k}">${esc(u.t)}</a>`).join('<span class="dot">·</span>')}</span></li>`;
+  html+=`<section class="sec" id="s-${S.k}"><div class="sechead"><h2><span class="id">${si+1}</span>${esc(S.t)}</h2><span class="n">${nc} questions${qs.length>nc?` · ${qs.length-nc} more`:""}</span></div>`;
   S.subs.forEach(u=>{ const uq=qs.filter(q=>q.sub===u.k); if(!uq.length) return;
+    const uc=uq.filter(q=>q.t!==2), um=uq.filter(q=>q.t===2);
     const N=(D.notes||{})[u.k]||[]; const nh=N.length?`<details class="notes" data-k="${u.k}"><summary>Notes <span>${N.map(x=>esc(x.t)).join(" · ")}</span></summary><div class="nbody"></div></details>`:"";
-    html+=`<div class="sub" id="u-${u.k}"><div class="subhead"><h3>${esc(u.t)}</h3><span class="n">${uq.length>1?`Questions ${uq[0].n}–${uq[uq.length-1].n}`:`Question ${uq[0].n}`}</span></div>${nh}${uq.map(card).join("")}</div>`; });
+    const tag=q=>q.like&&num[q.like]?`<span class="like" title="Tests the same point as question ${num[q.like]}">Same idea as ${num[q.like]}</span>`:(q.kind==="harder"?`<span class="like" title="A trickier version${q.like&&num[q.like]?" of question "+num[q.like]:""}">Harder${q.like&&num[q.like]?" version of "+num[q.like]:""}</span>`:(q.kind==="niche"?`<span class="like other" title="A less central point">Other point</span>`:""));
+    const nr=um.filter(q=>q.kind==="repeat").length, nh2=um.filter(q=>q.kind==="harder").length, nn=um.length-nr-nh2;
+    const kinds=[nr?nr+" similar":"",nh2?nh2+" harder":"",nn?nn+" other point"+(nn>1?"s":""):""].filter(Boolean).join(", ");
+    const more=um.length?`<div class="t2${T2[u.k]?" open":""}" data-k="${u.k}"><button class="t2btn" type="button" aria-expanded="${!!T2[u.k]}">More questions on this topic <span class="t2n">${um.length} · ${kinds}</span></button><div class="t2body"${T2[u.k]?"":" hidden"}>${um.map((q,i)=>card(q,"More "+(i+1),tag(q))).join("")}</div></div>`:"";
+    const rng=uc.length>1?`Questions ${num[uc[0].id]}–${num[uc[uc.length-1].id]}`:`Question ${num[uc[0].id]}`;
+    html+=`<div class="sub" id="u-${u.k}"><div class="subhead"><h3>${esc(u.t)}</h3><span class="n">${rng}${um.length?` · ${um.length} more`:""}</span></div>${nh}${uc.map(q=>card(q,num[q.id])).join("")}${more}</div>`; });
   html+=`</section>`; });
 $("#toc").innerHTML=toc+"</ol>"; $("#body").innerHTML=html;
 $("#foot").textContent=D.meta.foot||"";
 document.querySelectorAll(".q").forEach(el=>{ const q=byId[el.dataset.id]; if(q&&done[q.id]!=null&&q.o[done[q.id]]!=null) answer(el,q,done[q.id]); });
-score(); starCount();
+score();
 
 // ---- notes: filled the first time a dropdown is opened
 document.querySelectorAll("details.notes").forEach(d=>d.addEventListener("toggle",function(){ const b=this.querySelector(".nbody"); if(this.open&&!b.dataset.on){ const N=D.notes[this.dataset.k]; b.innerHTML=N.map(x=>(N.length>1?`<h4 class="nt">${esc(x.t)}</h4>`:"")+x.h).join(""); b.dataset.on=1; } }));
 // ---- interactions
 $("#body").addEventListener("click",e=>{
+  const tb=e.target.closest(".t2btn"); if(tb){ const w=tb.parentElement, bd=w.querySelector(".t2body"), open=bd.hidden;   // opens/closes in place; no scrolling
+    bd.hidden=!open; w.classList.toggle("open",open); tb.setAttribute("aria-expanded",open); if(open) T2[w.dataset.k]=1; else delete T2[w.dataset.k]; store.set(KEY+"-t2",T2); return; }
   const el=e.target.closest(".q"); if(!el) return; const q=byId[el.dataset.id];
   const o=e.target.closest(".opt"); if(o&&!o.disabled){ const i=+o.dataset.i; done[q.id]=i; store.set(KEY+"-done",done); answer(el,q,i); score(); return; }
   if(e.target.closest(".again")){ delete done[q.id]; store.set(KEY+"-done",done); resetCard(el,q,true); store.set(KEY+"-ord",ord); score(); return; }
   const s=e.target.closest(".star"); if(s){ const on=!stars[q.id]; if(on) stars[q.id]=1; else delete stars[q.id]; store.set(KEY+"-stars",stars);
-    s.setAttribute("aria-pressed",on); s.textContent=on?"★":"☆"; el.classList.toggle("starred",on); starCount(); refreshEmpty(); return; }
+    s.setAttribute("aria-pressed",on); s.textContent=on?"★":"☆"; el.classList.toggle("starred",on); return; }
   const z=e.target.closest("img.zoomable"); if(z) openLB(z);
 });
-function toggle(btn,cls,key){ btn.onclick=function(){ const on=this.getAttribute("aria-pressed")!=="true"; this.setAttribute("aria-pressed",on); document.body.classList.toggle(cls,on); store.set(KEY+key,on?1:0); refreshEmpty(); };
-  if(store.get(KEY+key)===1) btn.click(); }
-toggle($("#semonly"),"sem","-sem"); toggle($("#calconly"),"calc","-calc"); toggle($("#staronly"),"staronly","-so");
-function refreshEmpty(){ const B=document.body.classList, vis=el=>!(el.classList.contains("sx")||(B.contains("sem")&&!el.classList.contains("y26"))||(B.contains("calc")&&!el.classList.contains("calc"))||(B.contains("staronly")&&!el.classList.contains("starred")));
-  let any=false; document.querySelectorAll(".sub").forEach(c=>{ const v=[...c.querySelectorAll(".q")].some(vis); c.classList.toggle("fx",!v); if(v) any=true; });
-  document.querySelectorAll("section.sec").forEach(c=>c.classList.toggle("fx",!c.querySelector(".sub:not(.fx)"))); $("#empty").hidden=any; }
 let armed=null;
 function clearAll(btn){ if(armed!==btn){ armed=btn; const t=btn.textContent; btn.textContent="Tap again to clear every answer"; setTimeout(()=>{ if(armed===btn){ armed=null; btn.textContent=t; } },4000); return; }
   armed=null; done={}; store.set(KEY+"-done",done); ord={}; D.q.forEach(q=>{ if(!fixedOrder(q)) ord[q.id]=shuffled(q); }); store.set(KEY+"-ord",ord);
   document.querySelectorAll(".q").forEach(el=>resetCard(el,byId[el.dataset.id],false)); $("#reset").textContent="Clear my answers"; $("#reset2").textContent="Clear my answers"; score(); }
 $("#reset").onclick=function(){ clearAll(this) }; $("#reset2").onclick=function(){ clearAll(this) };
-let st=null; $("#q").addEventListener("input",function(){ clearTimeout(st); st=setTimeout(()=>{ const t=this.value.trim().toLowerCase();
-  document.querySelectorAll(".q").forEach(el=>{ const q=byId[el.dataset.id]; el.classList.toggle("sx",!!t&&!q.find.includes(t)); });
-  refreshEmpty(); },120); });
 
 // ---- picture viewer: click a picture to see it large; click again for full size, then again to close
 function openLB(img){ closeLB(); const lb=document.createElement("div"); lb.id="lb"; lb.setAttribute("role","dialog"); lb.setAttribute("aria-label","Picture");
