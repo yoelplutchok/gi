@@ -110,6 +110,12 @@ dl.facts dd { margin: 0; padding: 6px 0; border-bottom: 1px solid var(--line); }
 .q button.wrong b { color: #a81f26; }
 .q .why { margin: 9px 0 0; padding: 9px 13px; background: #fff; border-left: 4px solid #2e8b57; border-radius: 6px; }
 .clear { font: inherit; color: var(--muted); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
+.clearbtn { font: 600 13.5px/1 var(--sans); color: var(--ink); background: var(--paper); border: 1px solid #b9c0c8; border-radius: 6px; padding: 8px 14px; cursor: pointer; }
+.clearbtn:hover { border-color: var(--solve-line); color: var(--solve-line); }
+.clearbtn:focus-visible { outline: 2px solid var(--solve-line); outline-offset: 2px; }
+.cleartop { margin: 14px 0 0; }
+.clearfloat { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(env(safe-area-inset-bottom, 0px) + 16px); z-index: 20; box-shadow: 0 2px 8px rgba(0, 0, 0, .15); }
+.clearfloat[hidden] { display: none; }
 
 figure { margin: 20px auto 18px; text-align: center; }
 .pair, .trio { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 18px; align-items: start; margin: 18px 0; }
@@ -165,6 +171,7 @@ footer { margin: 30px 0 0; font: 13px/1.5 var(--sans); color: var(--muted); }
 <a href="#ch04" style="--g:#8b2f6b"><b>4</b><span>The ureters</span></a>
 <a href="#ch05" style="--g:#8b2f6b"><b>5</b><span>The suprarenal glands</span></a>
 </nav>
+<div class="cleartop"><button class="clearbtn" type="button">Clear my answers</button></div>
 </header>
 <section class="chap" id="ch01" style="--c:#0f766e">
 <div class="chead"><span class="num">1</span><h2>Where the kidneys lie</h2></div>
@@ -270,6 +277,7 @@ footer { margin: 30px 0 0; font: 13px/1.5 var(--sans); color: var(--muted); }
 <div class="q" id="q-pos-fascia-4" data-a="2"><p class="qt"><span class="qn">4.</span> Blood from a torn kidney collects inside the renal fascia. Where can it track?</p><div class="opts"><button type="button"><b>A</b><span>Up into the pleural cavity</span></button><button type="button"><b>B</b><span>Across to the opposite kidney</span></button><button type="button"><b>C</b><span>Down into the pelvis</span></button><button type="button"><b>D</b><span>Forward into the peritoneal cavity</span></button></div><div class="why" hidden><b>Answer: C.</b> The two layers of renal fascia are open only below, where they continue loosely around the ureter. Blood or pus can force its way down between them into the pelvis.</div></div>
 <div class="q" id="q-pos-fascia-5" data-a="3"><p class="qt"><span class="qn">5.</span> A mobile kidney drops when the patient stands (nephroptosis). Why does the suprarenal gland stay where it is?</p><div class="opts"><button type="button"><b>A</b><span>It is held up by the liver or the spleen</span></button><button type="button"><b>B</b><span>It lies outside the renal fascia, in the paranephric fat</span></button><button type="button"><b>C</b><span>It is fused to the fibrous capsule of the kidney</span></button><button type="button"><b>D</b><span>It has its own fascial compartment, fixed to the diaphragm</span></button></div><div class="why" hidden><b>Answer: D.</b> A septum of renal fascia separates the gland from the kidney, and the fascia around the gland is firmly attached to the diaphragm. So the kidney can drop, or be removed for transplantation, without the gland.</div></div>
 <div class="q" id="q-pos-fascia-6" data-a="3"><p class="qt"><span class="qn">6.</span> Bacteria carried in the blood cause a perinephric abscess. Which organism is typical?</p><div class="opts"><button type="button"><b>A</b><span>Clostridium perfringens</span></button><button type="button"><b>B</b><span>Streptococcus pneumoniae</span></button><button type="button"><b>C</b><span>Neisseria meningitidis</span></button><button type="button"><b>D</b><span>Staphylococcus aureus</span></button></div><div class="why" hidden><b>Answer: D.</b> Spread through the blood is typically by Staphylococcus aureus. The other common route is an infection that climbs the urinary tract. Diabetes mellitus and lesions that block urine flow, such as stones and cysts, make an abscess more likely.</div></div>
+<div class="q" id="q-pos-fascia-7" data-a="2"><p class="qt"><span class="qn">7.</span> CT shows an abscess around the kidney that is held in by the renal fascia. Which space is infected? <span class="src">lecture question</span></p><div class="opts"><button type="button"><b>A</b><span>Paranephric fat</span></button><button type="button"><b>B</b><span>Renal sinus</span></button><button type="button"><b>C</b><span>Perinephric fat</span></button><button type="button"><b>D</b><span>Peritoneal cavity</span></button></div><div class="why" hidden><b>Answer: C.</b> Perinephric (perirenal) fat lies inside the renal fascia, between the fascia and the kidney&#x27;s fibrous capsule, so pus held in by the fascia sits there. Paranephric fat lies outside the renal fascia. The renal sinus is the space inside the hilum, and the peritoneal cavity lies in front of the kidney.</div></div>
 </div>
 <h3 id="pos-front">What lies in front of each kidney, and the hepatorenal recess</h3>
 <p>The liver is on the right, and the stomach and spleen are on the left. So the two kidneys have different neighbours in front.</p>
@@ -512,11 +520,16 @@ footer { margin: 30px 0 0; font: 13px/1.5 var(--sans); color: var(--muted); }
 <div class="box clin"><div class="lab">Clinical <em>Which kidney a donor gives</em></div>
 <p>Surgeons usually take the <strong>left kidney</strong> from a living donor, because its renal vein is the long one, and a long vein is easier to join to the recipient's vessels.</p>
 </div>
+<p><strong>Where the IVC begins.</strong> The IVC forms at <strong>L5</strong>, where the two <b class="vein">common iliac veins</b> join, just below and to the right of the place where the aorta divides. The <b class="art">right common iliac artery</b> crosses <strong>in front of</strong> this start of the IVC. The IVC is the one vein that carries blood from <strong>both legs</strong>.</p>
+<div class="box clin"><div class="lab">Clinical <em>An aneurysm that squeezes the IVC</em></div>
+<p>An aneurysm of the <b class="art">right common iliac artery</b> can press on the start of the IVC, which lies right behind it. Blood from both legs backs up, so both legs feel full. Less blood returns to the heart, so the patient is lightheaded and the heart beats fast. Pressing on one common iliac vein would affect one leg only.</p>
+</div>
 <div class="qs"><div class="lab">Questions</div>
 <div class="q" id="q-ves-veins-1" data-a="0"><p class="qt"><span class="qn">1.</span> Why do surgeons usually take the left kidney from a living donor?</p><div class="opts"><button type="button"><b>A</b><span>Its renal vein is longer</span></button><button type="button"><b>B</b><span>Its renal artery is longer</span></button><button type="button"><b>C</b><span>It lies lower and is easier to reach</span></button><button type="button"><b>D</b><span>It never has an accessory artery</span></button></div><div class="why" hidden><b>Answer: A.</b> The left renal vein has to cross in front of the aorta to reach the IVC, so it is the long one, and a long vein is easier to join to the recipient&#x27;s vessels. The longer artery is the right one.</div></div>
 <div class="q" id="q-ves-veins-2" data-a="2"><p class="qt"><span class="qn">2.</span> Why do the left suprarenal and left gonadal veins end in the left renal vein and not in the IVC?</p><div class="opts"><button type="button"><b>A</b><span>The duodenum lies between them and the IVC</span></button><button type="button"><b>B</b><span>The SMA lies between them and the IVC</span></button><button type="button"><b>C</b><span>The aorta lies between them and the IVC</span></button><button type="button"><b>D</b><span>The left kidney lies between them and the IVC</span></button></div><div class="why" hidden><b>Answer: C.</b> The IVC is on the right. On the left the aorta is in the way, so these veins join the one vein that already crosses in front of the aorta, the left renal vein. On the right the same veins lie beside the IVC and enter it directly.</div></div>
 <div class="q" id="q-ves-veins-3" data-a="2"><p class="qt"><span class="qn">3.</span> A clot blocks the right renal vein where it joins the IVC. Which venous drainage is affected?</p><div class="opts"><button type="button"><b>A</b><span>Right kidney and right testis</span></button><button type="button"><b>B</b><span>Right kidney, right suprarenal gland and right testis</span></button><button type="button"><b>C</b><span>Right kidney only</span></button><button type="button"><b>D</b><span>Right kidney and right suprarenal gland</span></button></div><div class="why" hidden><b>Answer: C.</b> The right suprarenal vein and the right gonadal vein enter the IVC on their own, so only the kidney drains through the right renal vein. The left renal vein is different: the left suprarenal and left gonadal veins drain into it.</div></div>
 <div class="q" id="q-ves-veins-4" data-a="2"><p class="qt"><span class="qn">4.</span> Which vein usually joins the left suprarenal vein just before it enters the left renal vein?</p><div class="opts"><button type="button"><b>A</b><span>Inferior mesenteric vein</span></button><button type="button"><b>B</b><span>Left gonadal vein</span></button><button type="button"><b>C</b><span>Left inferior phrenic vein</span></button><button type="button"><b>D</b><span>Splenic vein</span></button></div><div class="why" hidden><b>Answer: C.</b> The left inferior phrenic vein, from the underside of the diaphragm, usually joins the left suprarenal vein, and they enter the top of the left renal vein together. The left gonadal vein enters from below. The splenic and inferior mesenteric veins drain to the portal vein.</div></div>
+<div class="q" id="q-ves-veins-5" data-a="1"><p class="qt"><span class="qn">5.</span> An aneurysm of the right common iliac artery causes fullness in both legs, lightheadedness and a fast heart rate. Which structure is it compressing? <span class="src">lecture question</span></p><div class="opts"><button type="button"><b>A</b><span>Left common iliac vein</span></button><button type="button"><b>B</b><span>Inferior vena cava</span></button><button type="button"><b>C</b><span>Right external iliac vein</span></button><button type="button"><b>D</b><span>Right common iliac vein</span></button></div><div class="why" hidden><b>Answer: B.</b> The IVC forms directly behind the right common iliac artery, so a bulge of that artery presses on it. Only the IVC carries blood from both legs. Squeezing one common iliac vein would affect one leg only.</div></div>
 </div>
 <h3 id="ves-nutcracker">When the left renal vein is squeezed or blocked</h3>
 <p>A pad of fat around the root of the <abbr title="superior mesenteric artery">SMA</abbr> normally holds the angle between the SMA and the aorta open. If the angle closes, the SMA presses the left renal vein against the aorta, as the arms of a nutcracker close on a nut. This is <strong>nutcracker syndrome</strong>, also called <strong>renal vein entrapment syndrome</strong>. The usual causes are loss of the fat pad, as after fast and heavy weight loss, and a downward pull on the SMA.</p>
@@ -549,7 +562,7 @@ footer { margin: 30px 0 0; font: 13px/1.5 var(--sans); color: var(--muted); }
 <p>From the lumbar nodes the lymph rises in the lumbar lymph trunks to the cisterna chyli, where the thoracic duct begins. Cancer cells from a kidney tumor take the same route, so they reach the <strong>lumbar nodes</strong> first.</p>
 <div class="qs"><div class="lab">Questions</div>
 <div class="q" id="q-ves-lymph-1" data-a="3"><p class="qt"><span class="qn">1.</span> Which vessel do the kidney&#x27;s lymph vessels follow from the hilum to their lymph nodes?</p><div class="opts"><button type="button"><b>A</b><span>The gonadal vein</span></button><button type="button"><b>B</b><span>The SMA</span></button><button type="button"><b>C</b><span>The ureter</span></button><button type="button"><b>D</b><span>The renal vein</span></button></div><div class="why" hidden><b>Answer: D.</b> The lymph vessels leave the kidney at the hilum and run beside the renal vein toward the midline. That brings them to the lumbar nodes, which lie along the IVC and the aorta where the renal vessels meet them.</div></div>
-<div class="q" id="q-ves-lymph-2" data-a="1"><p class="qt"><span class="qn">2.</span> Lymph from the kidney drains first to which nodes?</p><div class="opts"><button type="button"><b>A</b><span>Common iliac nodes</span></button><button type="button"><b>B</b><span>Lumbar nodes</span></button><button type="button"><b>C</b><span>Celiac nodes</span></button><button type="button"><b>D</b><span>Internal iliac nodes</span></button></div><div class="why" hidden><b>Answer: B.</b> Lymph from the kidney goes first to the lumbar nodes beside the IVC and the aorta, so a kidney cancer that spreads in the lymph reaches them first. Celiac nodes receive the stomach, spleen and pancreas. The iliac nodes receive the middle and lower parts of the ureter.</div></div>
+<div class="q" id="q-ves-lymph-2" data-a="0"><p class="qt"><span class="qn">2.</span> A cancer of the left kidney spreads by lymph. Which structure do the cancer cells reach first? <span class="src">lecture question</span></p><div class="opts"><button type="button"><b>A</b><span>Lumbar nodes</span></button><button type="button"><b>B</b><span>Common iliac nodes</span></button><button type="button"><b>C</b><span>Celiac nodes</span></button><button type="button"><b>D</b><span>Cisterna chyli</span></button></div><div class="why" hidden><b>Answer: A.</b> The kidney, the suprarenal gland and the upper ureter drain directly to the lumbar nodes. The cisterna chyli gets the same lymph only after it has passed through the nodes. Celiac nodes serve the gut, and common iliac nodes receive the middle part of the ureter.</div></div>
 <div class="q" id="q-ves-lymph-3" data-a="2"><p class="qt"><span class="qn">3.</span> Lymph from the right kidney reaches which group of lumbar nodes?</p><div class="opts"><button type="button"><b>A</b><span>Celiac nodes, around the celiac trunk</span></button><button type="button"><b>B</b><span>Aortic nodes, beside the aorta</span></button><button type="button"><b>C</b><span>Caval nodes, beside the IVC</span></button><button type="button"><b>D</b><span>Common iliac nodes, beside the common iliac artery</span></button></div><div class="why" hidden><b>Answer: C.</b> The lumbar nodes lie along both great vessels. The right kidney&#x27;s lymph follows the right renal vein to the caval nodes beside the IVC. The left kidney&#x27;s lymph reaches the aortic nodes beside the aorta.</div></div>
 <div class="q" id="q-ves-lymph-4" data-a="3"><p class="qt"><span class="qn">4.</span> Where does lymph from the kidney go after it has passed through the lumbar nodes?</p><div class="opts"><button type="button"><b>A</b><span>Straight into the renal vein</span></button><button type="button"><b>B</b><span>Down to the common iliac nodes</span></button><button type="button"><b>C</b><span>Across to the celiac nodes</span></button><button type="button"><b>D</b><span>Up the lumbar lymph trunks to the cisterna chyli</span></button></div><div class="why" hidden><b>Answer: D.</b> The lumbar nodes send their lymph up the lumbar lymph trunks to the cisterna chyli, the sac where the thoracic duct begins. The thoracic duct carries it up through the chest to the veins.</div></div>
 </div>
@@ -874,6 +887,7 @@ footer { margin: 30px 0 0; font: 13px/1.5 var(--sans); color: var(--muted); }
 </section>
 <footer>Click any picture to enlarge it, then scroll or pinch to zoom in. Your answers are saved in this browser. <button class="clear" id="clear" type="button">Clear my answers</button></footer>
 </main>
+<button class="clearbtn clearfloat" id="clearfloat" type="button" hidden>Clear my answers</button>
 <div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Picture, full screen">
   <img id="lbimg" alt="" draggable="false">
   <div class="lb-bar"><span class="lb-zoom" id="lbzoom"></span><button type="button" id="lbout" aria-label="Zoom out">−</button><button type="button" id="lbin" aria-label="Zoom in">+</button><button type="button" id="lbclose" aria-label="Close">×</button></div>
@@ -970,18 +984,35 @@ footer { margin: 30px 0 0; font: 13px/1.5 var(--sans); color: var(--muted); }
     q.querySelector('.why').hidden = false;
   }
   [].forEach.call(document.querySelectorAll('.q'), function (q) { if (saved[q.id] != null) show(q, saved[q.id]); });
+  // the floating "Clear my answers" button (pages that have one) shows once any question is answered
+  var FL = $('clearfloat');
+  function upd() { if (FL) FL.hidden = !Object.keys(saved).length; }
+  upd();
   document.addEventListener('click', function (e) {
     var b = e.target.closest('.q button'); if (!b) return;
     var q = b.closest('.q'); if (q.classList.contains('done')) return;
     var pick = [].indexOf.call(q.querySelectorAll('button'), b);
     show(q, pick); saved[q.id] = pick;
     try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e2) {}
+    upd();
   });
-  $('clear').addEventListener('click', function () {
+  function clearAll() {
     saved = {}; try { localStorage.removeItem(KEY); } catch (e) {}
     [].forEach.call(document.querySelectorAll('.q'), function (q) {
       q.classList.remove('done'); q.querySelector('.why').hidden = true;
       [].forEach.call(q.querySelectorAll('button'), function (b) { b.classList.remove('right', 'wrong'); });
+    });
+    upd();
+  }
+  // with the top and floating buttons, a first tap asks "Tap again", so one stray tap cannot wipe every answer
+  var CB = [].slice.call(document.querySelectorAll('#clear, .clearbtn')), armed = null, armT = null;
+  function disarm() { if (armed) { armed.textContent = armed.dataset.t; armed = null; } clearTimeout(armT); }
+  CB.forEach(function (btn) {
+    btn.dataset.t = btn.textContent;
+    btn.addEventListener('click', function () {
+      if (!FL) { clearAll(); return; }
+      if (armed !== btn) { disarm(); armed = btn; btn.textContent = 'Tap again to clear every answer'; armT = setTimeout(disarm, 4000); return; }
+      disarm(); clearAll();
     });
   });
 })();
