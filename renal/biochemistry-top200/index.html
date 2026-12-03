@@ -167,6 +167,12 @@ details.notes{margin:10px 0 2px;border:1px solid var(--rule);border-radius:8px;b
 details.notes>summary{font-family:var(--sans);font-weight:700;font-size:.8rem;letter-spacing:.05em;text-transform:uppercase;color:var(--accent);cursor:pointer;padding:9px 14px;list-style-position:inside}
 details.notes>summary span{text-transform:none;letter-spacing:0;font-weight:600;color:var(--ink-2);font-size:.86rem;margin-left:4px}
 details.notes[open]>summary{border-bottom:1px solid var(--rule)}
+/* ---- questions dropdown under the notes (Top-N pages): close it to read the notes alone ---- */
+details.qlist{margin:8px 0 2px;border:1px solid var(--rule);border-radius:8px;background:var(--paper)}
+details.qlist>summary{font-family:var(--sans);font-weight:700;font-size:.8rem;letter-spacing:.05em;text-transform:uppercase;color:var(--accent);cursor:pointer;padding:9px 14px;list-style-position:inside}
+details.qlist>summary span{text-transform:none;letter-spacing:0;font-weight:600;color:var(--ink-2);font-size:.86rem;margin-left:4px}
+details.qlist[open]>summary{border-bottom:1px solid var(--rule)}
+.qbody{padding:2px 12px 10px}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 
@@ -179,6 +185,7 @@ details.notes[open]>summary{border-bottom:1px solid var(--rule)}
   <div class="tally" id="tally"></div>
   <div class="controls">
     <button class="btn" id="reset" type="button">Clear my answers</button>
+    <button class="btn" id="qall" type="button">Show all questions</button>
   </div>
 </header>
 <nav class="toc" id="toc" aria-label="Topics"></nav>
@@ -238,6 +245,7 @@ function score(){ $("#reset2").hidden=!Object.keys(done).some(k=>byId[k])&&!Obje
 
 // ---- render (Nov 29: no filters; core questions numbered 1..N, the rest in a closed "More questions" dropdown at the end of each topic)
 const T2=store.get(KEY+"-t2")||{};
+const QO=store.get(KEY+"-qo")||{};   // which topics have their Questions dropdown open
 const core=D.q.filter(q=>q.t!==2), nmore=D.q.length-core.length, num={};
 core.forEach((q,i)=>num[q.id]=i+1);
 $("#tally").innerHTML=`<span><b>${core.length}</b> questions</span><span><b>${D.secs.reduce((a,s)=>a+s.subs.length,0)}</b> topics</span>`;
@@ -254,7 +262,7 @@ D.secs.forEach((S,si)=>{
     const kinds=[nr?nr+" similar":"",nh2?nh2+" harder":"",nn?nn+" other point"+(nn>1?"s":""):""].filter(Boolean).join(", ");
     const more=um.length?`<div class="t2${T2[u.k]?" open":""}" data-k="${u.k}"><button class="t2btn" type="button" aria-expanded="${!!T2[u.k]}">More questions on this topic <span class="t2n">${um.length} · ${kinds}</span></button><div class="t2body"${T2[u.k]?"":" hidden"}>${um.map((q,i)=>card(q,"More "+(i+1),tag(q))).join("")}</div></div>`:"";
     const rng=!uc.length?"Notes":uc.length>1?`Questions ${num[uc[0].id]}–${num[uc[uc.length-1].id]}`:`Question ${num[uc[0].id]}`;
-    html+=`<div class="sub" id="u-${u.k}"><div class="subhead"><h3>${esc(u.t)}</h3><span class="n">${rng}${um.length?` · ${um.length} more`:""}</span></div>${nh}${uc.map(q=>card(q,num[q.id])).join("")}${more}</div>`; });
+    html+=`<div class="sub" id="u-${u.k}"><div class="subhead"><h3>${esc(u.t)}</h3><span class="n">${rng}${um.length?` · ${um.length} more`:""}</span></div>${nh}${uc.length?`<details class="qlist" data-k="${u.k}"${QO[u.k]?" open":""}><summary>${uc.length>1?"Questions":"Question"} <span>${rng.replace(/^Questions? /,"")}${uc.length>1?` (${uc.length})`:""}</span></summary><div class="qbody">${uc.map(q=>card(q,num[q.id])).join("")}${more}</div></details>`:more}</div>`; });
   html+=`</section>`; });
 $("#toc").innerHTML=toc+"</ol>"; $("#body").innerHTML=html;
 $("#foot").textContent=D.meta.foot||"";
@@ -274,6 +282,11 @@ function fillNotes(d){ const b=d.querySelector(".nbody"); if(b.shadowRoot) retur
     const bt=e.target.closest(".q button"); if(!bt) return; const q=bt.closest(".q"); if(q.classList.contains("done")) return;
     const pick=[...q.querySelectorAll("button")].indexOf(bt); nShow(q,pick); nq[q.id]=pick; store.set(KEY+"-nq",nq); score(); }); }
 document.querySelectorAll("details.notes").forEach(d=>d.addEventListener("toggle",function(){ if(this.open) fillNotes(this); }));
+// ---- questions dropdowns: remember each one; one button opens or closes them all (in place, no scrolling)
+function qallLabel(){ const ds=[...document.querySelectorAll("details.qlist")]; $("#qall").textContent=ds.length&&ds.every(d=>d.open)?"Hide all questions":"Show all questions"; }
+document.querySelectorAll("details.qlist").forEach(d=>d.addEventListener("toggle",function(){ if(this.open) QO[this.dataset.k]=1; else delete QO[this.dataset.k]; store.set(KEY+"-qo",QO); qallLabel(); }));
+$("#qall").onclick=function(){ const ds=[...document.querySelectorAll("details.qlist")], open=!ds.every(d=>d.open); ds.forEach(d=>d.open=open); qallLabel(); };
+qallLabel();
 // ---- interactions
 $("#body").addEventListener("click",e=>{
   const tb=e.target.closest(".t2btn"); if(tb){ const w=tb.parentElement, bd=w.querySelector(".t2body"), open=bd.hidden;   // opens/closes in place; no scrolling
