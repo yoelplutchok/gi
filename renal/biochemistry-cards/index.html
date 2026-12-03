@@ -53,6 +53,8 @@ details.more[open]>summary{border-bottom:1px solid var(--line)}
 details.more .mb{padding:4px 16px 12px;font-size:17px;line-height:1.55;color:#2b2925;text-wrap:pretty}
 details.more .mb p{margin:10px 0 0}
 details.more .mb b{font-weight:700;color:#14110c}
+details.more .mp{margin:14px 0 2px;text-align:center}
+details.more .mp img{max-width:100%;height:auto;max-height:62vh;width:auto;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:zoom-in}
 #card.nopic details.more .mb{font-size:18.5px}
 .how{color:var(--mut);font-size:16px;margin:10px 0 0}
 #act{flex:0 0 auto;padding:12px 30px 18px;display:flex;gap:10px;align-items:center}
@@ -60,16 +62,24 @@ details.more .mb b{font-weight:700;color:#14110c}
 #act button{font:inherit;font-size:16px;font-weight:600;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:11px 18px;cursor:pointer}
 #act button:hover{filter:brightness(.97)}
 #flip{background:var(--accent)!important;color:#fff!important;border-color:var(--accent)!important;flex:1}
-#again{color:var(--bad)!important;flex:1}
-#good{background:var(--good)!important;color:#fff!important;border-color:var(--good)!important;flex:1}
+#act button{white-space:nowrap}
+#prev,#next{flex:0 0 auto;min-width:92px}
+#card.wide #prev,#card.wide #next{min-width:0;padding-left:14px;padding-right:14px}
+#card.wide #act{padding-left:18px;padding-right:18px}
+#flip{min-width:0;overflow:hidden;text-overflow:ellipsis}
+#act button:disabled{opacity:.35;cursor:default}
+.sec{display:flex;align-items:center;gap:10px}
+.sec span.st{flex:1}
+#star{font:inherit;font-size:14px;letter-spacing:0;text-transform:none;font-weight:600;color:var(--mut);background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 12px;cursor:pointer;white-space:nowrap}
+#star.on{color:#8a5a00;background:#fff3cf;border-color:#e6c25a}
 kbd{font:12px ui-monospace,Menlo,monospace;background:rgba(0,0,0,.08);border-radius:4px;padding:1px 5px;margin-left:6px}
-#flip kbd,#good kbd{background:rgba(255,255,255,.25)}
+#flip kbd{background:rgba(255,255,255,.25)}
 #done{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:30px;background:var(--panel)}
 #done h2{margin:0;font-size:30px}
 #done p{margin:0;color:var(--mut)}
 #done button{font:inherit;font-weight:600;border-radius:10px;border:1px solid var(--line);background:#fff;padding:10px 18px;cursor:pointer;margin:0 4px}
-#zoom{position:fixed;inset:0;background:rgba(255,255,255,.97);display:none;align-items:center;justify-content:center;cursor:zoom-out;z-index:9}
-#zoom img{max-width:100vw;max-height:100vh}
+#zoom{position:fixed;inset:0;background:rgba(255,255,255,.97);display:none;align-items:center;justify-content:center;cursor:zoom-out;z-index:9;touch-action:pinch-zoom}
+#zoom img{max-width:100vw;max-height:100vh;max-height:100dvh;object-fit:contain}
 @media (hover:none){kbd{display:none}}
 @media (max-height:520px) and (orientation:landscape){
   #bar{min-height:32px;gap:10px;padding:0 8px;padding-left:calc(8px + env(safe-area-inset-left));padding-right:calc(8px + env(safe-area-inset-right))}
@@ -90,6 +100,7 @@ kbd{font:12px ui-monospace,Menlo,monospace;background:rgba(0,0,0,.08);border-rad
   details.more .mb,#card.nopic details.more .mb{font-size:15px}
   #act,#card.nopic #act{padding:8px 12px 10px;gap:8px}
   #act button{padding:12px 10px}
+  #prev,#next{min-width:80px}
 }
 @media (max-width:760px) and (orientation:portrait){
   body{font-size:16px}
@@ -115,6 +126,10 @@ kbd{font:12px ui-monospace,Menlo,monospace;background:rgba(0,0,0,.08);border-rad
   details.more>summary{padding:12px 13px}
   #act,#card.nopic #act{padding:8px 12px 12px;gap:8px}
   #act button{padding:15px 10px;font-size:17px}
+  #prev,#next,#card.wide #prev,#card.wide #next{min-width:78px;padding-left:10px;padding-right:10px}
+  #card.wide #act{padding-left:12px;padding-right:12px}
+  #flip kbd{display:none}
+  #star{font-size:15px;padding:7px 14px}
   #swap{left:8px;bottom:8px;padding:7px 14px}
   #fitbtn{right:8px;top:8px;padding:7px 14px}
   #done h2{font-size:23px}
@@ -129,12 +144,11 @@ kbd{font:12px ui-monospace,Menlo,monospace;background:rgba(0,0,0,.08);border-rad
   <select id="secsel" aria-label="Section"></select>
   <select id="modesel" aria-label="Which cards">
     <option value="all">All cards</option>
-    <option value="new">Only cards I have not got right yet</option>
+    <option value="star">Only starred cards</option>
   </select>
   <span id="prog"></span>
   <span class="sp"></span>
   <button id="shuf" title="Mix the order">Shuffle: off</button>
-  <button id="reset" title="Forget which cards I got right">Reset progress</button>
 </div>
 <div id="card">
   <div id="pic"><div id="frame"><img id="img" alt=""><div id="boxes"></div></div><button id="swap" hidden></button><button id="fitbtn" hidden>Fit picture</button></div>
@@ -150,7 +164,7 @@ kbd{font:12px ui-monospace,Menlo,monospace;background:rgba(0,0,0,.08);border-rad
 (function(){
 var KEY='renal-bio-cards-v1';
 var st={};try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
-st.ok=st.ok||{};
+st.star=st.star||{};
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
 var C=window.CARDS,S=window.SECS,byId={},secName={},secMod={};
 C.forEach(function(c){byId[c.id]=c});
@@ -159,49 +173,57 @@ var $=function(i){return document.getElementById(i)};
 var secsel=$('secsel'),modesel=$('modesel'),card=$('card');
 function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
 function inSec(c,v){return !v||c.sec===v||(v.charAt(0)==='@'&&secMod[c.sec]===v.slice(1))}
+function nstar(list){return list.filter(function(c){return st.star[c.id]}).length}
+function lab(name,list){var k=nstar(list);return name+' ('+list.length+(k?', '+k+' starred':'')+')'}
 function fillSecs(){
   var cur=secsel.value||st.sec||'';secsel.innerHTML='';
   function opt(par,v,t){var o=document.createElement('option');o.value=v;o.textContent=t;par.appendChild(o)}
-  opt(secsel,'','Everything ('+C.length+' cards)');
+  opt(secsel,'',lab('Everything',C));
   var mods=[];S.forEach(function(s){if(mods.indexOf(s.mod)<0)mods.push(s.mod)});
   mods.forEach(function(m){
     var g=document.createElement('optgroup');g.label=m;
-    var all=C.filter(function(c){return secMod[c.sec]===m});
-    opt(g,'@'+m,'All of '+m+' ('+all.filter(function(c){return st.ok[c.id]}).length+' of '+all.length+' right)');
+    opt(g,'@'+m,lab('All of '+m,C.filter(function(c){return secMod[c.sec]===m})));
     S.forEach(function(s){if(s.mod!==m)return;
-      var n=C.filter(function(c){return c.sec===s.id}),k=n.filter(function(c){return st.ok[c.id]}).length;
-      opt(g,s.id,s.name+' ('+k+' of '+n.length+' right)')});
+      opt(g,s.id,lab(s.name,C.filter(function(c){return c.sec===s.id})))});
     secsel.appendChild(g)});
   secsel.value=cur;if(secsel.selectedIndex<0)secsel.value='';
 }
-var queue=[],total=0,cur=null,flipped=false,pi=0,shuffle=!!st.shuffle,missed={};
-function start(){
+var list=[],idx=0,total=0,cur=null,flipped=false,pi=0,shuffle=!!st.shuffle,ended=false;
+function start(keep){
   var s=secsel.value,m=modesel.value;st.sec=s;st.mode=m;save();
-  var list=C.filter(function(c){return inSec(c,s)&&(m==='all'||!st.ok[c.id])}).map(function(c){return c.id});
+  list=C.filter(function(c){return inSec(c,s)&&(m==='all'||st.star[c.id])}).map(function(c){return c.id});
   if(shuffle){for(var i=list.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=list[i];list[i]=list[j];list[j]=t}}
-  queue=list;total=list.length;missed={};next();
+  total=list.length;
+  var at=(keep===true&&st.at)?list.indexOf(st.at):-1;
+  if(!total){finish();return}
+  show(at>=0?at:0);
 }
-function next(){
-  $('done').style.display='none';
-  if(!queue.length){finish();return}
-  cur=byId[queue[0]];flipped=false;pi=0;draw();
+function show(i){
+  ended=false;$('done').style.display='none';
+  idx=i;cur=byId[list[idx]];flipped=false;pi=0;st.at=cur.id;save();draw();
 }
+function next(){if(!total||ended)return;if(idx<total-1)show(idx+1);else finish()}
+function prev(){if(!total)return;if(ended){show(total-1);return}if(idx>0)show(idx-1)}
 function finish(){
-  cur=null;$('txt').innerHTML='';$('act').innerHTML='';
-  var d=$('done'),n=Object.keys(missed).length;
-  d.innerHTML='<h2>'+(total?'Finished':'Nothing left here')+'</h2><p>'+(total?(total+' cards. '+(n?n+' needed a second look.':'All right first time.')):'Every card in this choice is already marked right. Pick "All cards" to go again.')+'</p><div>'+
-    (n?'<button id="d1">Go again: only the '+n+' I missed</button>':'')+'<button id="d2">Go again: all cards here</button></div>';
+  ended=true;cur=null;$('txt').innerHTML='';$('act').innerHTML='';
+  var d=$('done'),k=nstar(C.filter(function(c){return inSec(c,secsel.value)})),starmode=modesel.value==='star';
+  d.innerHTML='<h2>'+(total?'End of this set':'No starred cards here')+'</h2><p>'+(total?(total+' cards.'+(coarse.matches?'':' Press the left arrow to go back.')):'Star a card to find it here later.')+'</p><div>'+
+    (total?'<button id="d0">Back to the first card</button>':'')+
+    (!starmode&&k?'<button id="d1">Go through my '+k+' starred cards</button>':'')+
+    (starmode?'<button id="d2">Show all cards here</button>':'')+'</div>';
   d.style.display='flex';
-  if(n)$('d1').onclick=function(){queue=Object.keys(missed);total=queue.length;missed={};next()};
-  $('d2').onclick=function(){modesel.value='all';start()};
+  if($('d0'))$('d0').onclick=function(){show(0)};
+  if($('d1'))$('d1').onclick=function(){modesel.value='star';start()};
+  if($('d2'))$('d2').onclick=function(){modesel.value='all';start()};
   bar();
 }
 function bar(){
-  var done=total-queue.length;
-  $('prog').textContent=total?('Card '+Math.min(done+1,total)+' of '+total):'';
-  $('track').style.width=(total?done/total*100:0)+'%';
+  $('prog').textContent=total?('Card '+Math.min(idx+1,total)+' of '+total):'';
+  $('track').style.width=(total?(ended?1:(idx+1)/total)*100:0)+'%';
   $('shuf').textContent='Shuffle: '+(shuffle?'on':'off');
 }
+function starBtn(){var b=$('star');if(!b||!cur)return;var on=!!st.star[cur.id];b.className=on?'on':'';b.innerHTML=(on?'\u2605 Starred':'\u2606 Star')+'<kbd>S</kbd>';b.title=on?'Remove the star':'Star this card'}
+function star(){if(!cur)return;if(st.star[cur.id])delete st.star[cur.id];else st.star[cur.id]=1;save();starBtn();fillSecs()}
 function cloze(x,open){
   return x.split(/[«»]/).map(function(p,i){
     if(i%2===0)return esc(p);
@@ -286,12 +308,12 @@ function showPic(p){
 function fmt(s){return esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')}
 function more(c){
   if(!c.m)return '';
-  return '<details class="more" id="more"><summary>Explain it more<kbd>E</kbd></summary><div class="mb">'+c.m.split(/\n+/).map(function(p){return '<p>'+fmt(p)+'</p>'}).join('')+'</div></details>';
+  return '<details class="more" id="more"><summary>Explain it more<kbd>E</kbd></summary><div class="mb">'+c.m.split(/\n+/).map(function(p){return '<p>'+fmt(p)+'</p>'}).join('')+(c.k==='t'&&c.bp?c.bp.map(function(p){return '<div class="mp"><img src="'+p.f+'" width="'+p.w+'" height="'+p.h+'" alt="" title="Click to enlarge"></div>'}).join(''):'')+'</div></details>';
 }
 function draw(){
   var c=cur,t=$('txt'),a=$('act'),bx=$('boxes'),sw=$('swap');
   bx.innerHTML='';sw.hidden=true;card.classList.remove('wide','zoomable');
-  var h='<p class="sec">'+secMod[c.sec]+' · '+esc(secName[c.sec])+(c.new?'<span class="new">New card</span>':'')+'</p>';
+  var h='<p class="sec">'+secMod[c.sec]+' · '+esc(secName[c.sec])+(c.new?'<span class="new">New card</span>':'')+'<span class="st"></span><button id="star"></button></p>';
   if(c.k==='p'){
     card.classList.add('wide');showPic(c.p);
     c.r.forEach(function(r,i){
@@ -304,7 +326,7 @@ function draw(){
     if(flipped&&c.n)h+='<p class="note">'+fmt(c.n)+'</p>';
     if(flipped)h+=more(c);
   }else{
-    var pics=flipped?(c.bp||c.fp||[]):(c.fp||[]);
+    var pics=c.fp||[];
     if(pi>=pics.length)pi=0;
     showPic(pics.length?pics[pi]:null);
     if(pics.length){card.classList.add('zoomable')}
@@ -313,25 +335,15 @@ function draw(){
     if(flipped&&c.n)h+='<p class="note">'+fmt(c.n)+'</p>';
     if(flipped)h+=more(c);
   }
-  if(flipped){
-    a.innerHTML='<button id="again">Again<kbd>1</kbd></button><button id="good">Got it<kbd>2</kbd></button>';
-    $('again').onclick=function(){rate(false)};$('good').onclick=function(){rate(true)};
-  }else{
-    a.innerHTML='<button id="flip">Show answer<kbd>Space</kbd></button>';
-    $('flip').onclick=flip;
-  }
-  t.innerHTML='<div class="in">'+h+'</div>';t.scrollTop=0;bar();
+  a.innerHTML='<button id="prev"'+(idx===0?' disabled':'')+'>\u2190 Back</button><button id="flip">'+(flipped?'Hide answer':'Show answer')+'<kbd>Space</kbd></button><button id="next">Next \u2192</button>';
+  $('prev').onclick=prev;$('flip').onclick=flip;$('next').onclick=next;
+  t.innerHTML='<div class="in">'+h+'</div>';t.scrollTop=0;bar();starBtn();$('star').onclick=star;
+  Array.prototype.forEach.call(t.querySelectorAll('.mp img'),function(im){im.onclick=function(){$('zimg').src=im.getAttribute('src');$('zoom').style.display='flex'}});
   var mo=$('more');if(mo)mo.addEventListener('toggle',function(){if(mq.matches){fit();if(mo.open)setTimeout(function(){mo.scrollIntoView({block:'nearest',behavior:'smooth'})},60)}});
-  var nx=queue[1]&&byId[queue[1]];
-  if(nx){var np=nx.k==='p'?[nx.p]:(nx.fp||[]).concat(nx.bp||[]);np.slice(0,2).forEach(function(p){(new Image()).src=p.f})}
+  var nx=list[idx+1]&&byId[list[idx+1]];
+  if(nx){var np=nx.k==='p'?[nx.p]:(nx.fp||[]);np.slice(0,2).forEach(function(p){(new Image()).src=p.f})}
 }
-function flip(){if(!cur||flipped)return;flipped=true;pi=0;draw()}
-function rate(ok){
-  if(!cur||!flipped)return;
-  var id=queue.shift();
-  if(ok){st.ok[id]=1}else{delete st.ok[id];missed[id]=1;queue.push(id)}
-  save();fillSecs();next();
-}
+function flip(){if(!cur)return;flipped=!flipped;pi=0;draw()}
 $('swap').onclick=function(e){e.stopPropagation();pi++;draw()};
 frame.onclick=function(e){
   if(!cur||!shown)return;
@@ -343,21 +355,22 @@ frame.onclick=function(e){
   if(lastType!=='mouse')return;
   $('zimg').src=shown.f;$('zoom').style.display='flex'};
 $('zoom').onclick=function(){$('zoom').style.display='none'};
-secsel.onchange=start;modesel.onchange=start;
+secsel.onchange=function(){start()};modesel.onchange=function(){start()};
 $('shuf').onclick=function(){shuffle=!shuffle;st.shuffle=shuffle;save();start()};
-$('reset').onclick=function(){st.ok={};save();fillSecs();start()};
 window.addEventListener('resize',fit);if(mq.addEventListener)mq.addEventListener('change',fit);
 document.addEventListener('keydown',function(e){
   if(e.target&&/SELECT|INPUT|TEXTAREA/.test(e.target.tagName))return;
   if($('zoom').style.display==='flex'){$('zoom').style.display='none';return}
-  if(e.key===' '||e.key==='Enter'){e.preventDefault();if(!flipped)flip()}
-  else if(e.key==='1'){rate(false)}
-  else if(e.key==='2'){rate(true)}
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.key===' '||e.key==='Enter'){e.preventDefault();flip()}
+  else if(e.key==='ArrowRight'){e.preventDefault();next()}
+  else if(e.key==='ArrowLeft'){e.preventDefault();prev()}
+  else if(e.key==='s'||e.key==='S'){star()}
   else if(e.key==='e'||e.key==='E'){var mo=$('more');if(mo){mo.open=!mo.open}}
 });
 fillSecs();
-if(st.mode)modesel.value=st.mode;
-start();
+if(st.mode==='star'||st.mode==='all')modesel.value=st.mode;
+start(true);
 })();
 </script>
 </body>
