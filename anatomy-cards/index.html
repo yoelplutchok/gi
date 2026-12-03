@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>GI and Kidney Anatomy Cards</title>
+<style>
+:root{--ink:#1c1b19;--mut:#6b6862;--line:#e3dfd6;--bg:#f4f1ea;--panel:#fffdf8;--accent:#1f5fbf;--good:#1d7a46;--bad:#b3412b}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;overflow:hidden}
+#bar{height:34px;display:flex;align-items:center;gap:14px;padding:0 14px;font-size:13px;color:var(--mut)}
+#bar select{font:inherit;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:6px;padding:2px 6px;max-width:300px}
+#bar .sp{flex:1}
+#bar button{font:inherit;color:var(--mut);background:none;border:0;cursor:pointer;padding:2px 4px}
+#bar button:hover{color:var(--ink);text-decoration:underline}
+#prog{font-variant-numeric:tabular-nums}
+#track{position:fixed;left:0;top:0;height:3px;background:var(--accent);width:0;transition:width .25s}
+#card{position:absolute;left:10px;right:10px;top:34px;bottom:10px;background:var(--panel);border:1px solid var(--line);border-radius:14px;display:flex;overflow:hidden;box-shadow:0 2px 14px rgba(40,30,10,.07)}
+#pic{flex:0 0 auto;height:100%;aspect-ratio:1/1;max-width:62%;background:#fff;display:flex;align-items:center;justify-content:center;position:relative;cursor:zoom-in;border-right:1px solid var(--line)}
+#pic img{max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain;display:block}
+#swap{position:absolute;left:12px;bottom:10px;font-size:13px;background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:999px;padding:4px 12px;cursor:pointer;color:var(--ink)}
+#side{flex:1 1 0;min-width:0;display:flex;flex-direction:column}
+#txt{flex:1 1 auto;overflow-y:auto;padding:26px 30px 10px}
+.sec{font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:0 0 12px}
+.q{font-size:25px;line-height:1.32;font-weight:600;margin:0 0 6px;text-wrap:pretty}
+.back .q{font-size:17px;font-weight:500;color:var(--mut);margin-bottom:16px}
+.ans{font-size:27px;font-weight:700;margin:0 0 14px}
+ol.key{list-style:none;margin:0 0 6px;padding:0}
+ol.key li{display:flex;gap:11px;margin:0 0 11px;align-items:flex-start}
+.chip{flex:0 0 26px;height:26px;border-radius:50%;border:1.5px solid #222;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#111;margin-top:1px}
+.nm{font-weight:700}
+.nt{display:block;color:#33312d}
+ul.more{margin:14px 0 0;padding:14px 0 0 20px;border-top:1px solid var(--line)}
+ul.more li{margin:0 0 8px}
+#act{flex:0 0 auto;padding:12px 30px 18px;display:flex;gap:10px;align-items:center}
+#act button{font:inherit;font-size:16px;font-weight:600;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:11px 18px;cursor:pointer}
+#act button:hover{filter:brightness(.97)}
+#flip{background:var(--accent)!important;color:#fff!important;border-color:var(--accent)!important;flex:1}
+#again{color:var(--bad)!important;flex:1}
+#good{background:var(--good)!important;color:#fff!important;border-color:var(--good)!important;flex:1}
+kbd{font:12px ui-monospace,Menlo,monospace;background:rgba(0,0,0,.08);border-radius:4px;padding:1px 5px;margin-left:6px}
+#flip kbd,#good kbd{background:rgba(255,255,255,.25)}
+#done{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:30px}
+#done h2{margin:0;font-size:30px}
+#done p{margin:0;color:var(--mut)}
+#done button{font:inherit;font-weight:600;border-radius:10px;border:1px solid var(--line);background:#fff;padding:10px 18px;cursor:pointer;margin:0 4px}
+#zoom{position:fixed;inset:0;background:rgba(255,255,255,.97);display:none;align-items:center;justify-content:center;cursor:zoom-out;z-index:9}
+#zoom img{max-width:100vw;max-height:100vh}
+@media (max-aspect-ratio: 11/10){
+  body{overflow:auto}
+  #card{position:static;margin:0 8px 8px;flex-direction:column;min-height:calc(100vh - 44px)}
+  #pic{height:auto;width:100%;max-width:none;border-right:0;border-bottom:1px solid var(--line)}
+}
+</style>
+</head>
+<body>
+<div id="track"></div>
+<div id="bar">
+  <select id="secsel" aria-label="Section"></select>
+  <select id="modesel" aria-label="Which cards">
+    <option value="all">All cards</option>
+    <option value="new">Only cards I have not got right yet</option>
+  </select>
+  <span id="prog"></span>
+  <span class="sp"></span>
+  <button id="shuf" title="Mix the order">Shuffle: off</button>
+  <button id="reset" title="Forget which cards I got right">Reset progress</button>
+</div>
+<div id="card">
+  <div id="pic"><img id="img" alt=""><button id="swap" hidden></button></div>
+  <div id="side">
+    <div id="txt"></div>
+    <div id="act"></div>
+  </div>
+  <div id="done"></div>
+</div>
+<div id="zoom"><img id="zimg" alt=""></div>
+<script src="cards.js?v=1796314502"></script>
+<script>
+(function(){
+var PAL=['#ffd600','#00c8ff','#ff40c8','#5adc3c','#ff8c00','#a078ff','#00e6aa','#ff5a5a'];
+var KEY='gi-anat-cards-v1';
+var st={};try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+st.ok=st.ok||{};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+var C=window.CARDS,byId={};C.forEach(function(c){byId[c.id]=c});
+var secs=[];C.forEach(function(c){if(secs.indexOf(c.sec)<0)secs.push(c.sec)});
+var $=function(i){return document.getElementById(i)};
+var secsel=$('secsel'),modesel=$('modesel');
+function fillSecs(){
+  var cur=secsel.value||st.sec||'';secsel.innerHTML='';
+  var o=document.createElement('option');o.value='';o.textContent='All sections ('+C.length+' cards)';secsel.appendChild(o);
+  secs.forEach(function(s){var n=C.filter(function(c){return c.sec===s}),k=n.filter(function(c){return st.ok[c.id]}).length;
+    var o=document.createElement('option');o.value=s;o.textContent=s+' ('+k+' of '+n.length+' right)';secsel.appendChild(o)});
+  secsel.value=cur;
+}
+var queue=[],total=0,cur=null,flipped=false,showBack=false,shuffle=!!st.shuffle,missed={};
+function start(){
+  var s=secsel.value,m=modesel.value;st.sec=s;st.mode=m;save();
+  var list=C.filter(function(c){return (!s||c.sec===s)&&(m==='all'||!st.ok[c.id])}).map(function(c){return c.id});
+  if(shuffle){for(var i=list.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=list[i];list[i]=list[j];list[j]=t}}
+  queue=list;total=list.length;missed={};next();
+}
+function next(){
+  $('done').style.display='none';
+  if(!queue.length){finish();return}
+  cur=byId[queue[0]];flipped=false;showBack=false;draw();
+}
+function finish(){
+  cur=null;$('txt').innerHTML='';$('act').innerHTML='';$('img').removeAttribute('src');$('swap').hidden=true;
+  var d=$('done'),n=Object.keys(missed).length;
+  d.innerHTML='<h2>'+(total?'Section finished':'Nothing left here')+'</h2><p>'+(total?(total+' cards. '+(n?n+' needed a second look.':'All right first time.')):'Every card in this choice is already marked right. Pick "All cards" to go again.')+'</p><div>'+
+    (n?'<button id="d1">Go again: only the '+n+' I missed</button>':'')+'<button id="d2">Go again: all cards here</button></div>';
+  d.style.display='flex';
+  if(n)$('d1').onclick=function(){queue=Object.keys(missed);total=queue.length;missed={};next()};
+  $('d2').onclick=function(){modesel.value='all';start()};
+  bar();
+}
+function bar(){
+  var done=total-queue.length;
+  $('prog').textContent=total?('Card '+Math.min(done+1,total)+' of '+total):'';
+  $('track').style.width=(total?done/total*100:0)+'%';
+  $('shuf').textContent='Shuffle: '+(shuffle?'on':'off');
+}
+function key(items){
+  var h='<ol class="key">';
+  items.forEach(function(it,i){h+='<li><span class="chip" style="background:'+PAL[i%PAL.length]+'">'+(i+1)+'</span><span><span class="nm">'+it[0]+'</span>'+(it[1]?'<span class="nt">'+it[1]+'</span>':'')+'</span></li>'});
+  return h+'</ol>';
+}
+function more(m){if(!m||!m.length)return'';return'<ul class="more">'+m.map(function(x){return'<li>'+x+'</li>'}).join('')+'</ul>'}
+function draw(){
+  var c=cur,t=$('txt'),a=$('act');
+  var two=!!c.img2,useBack=flipped&&two&&showBack;
+  $('img').src=useBack?c.img2:c.img;
+  var sw=$('swap');sw.hidden=!(flipped&&two);sw.textContent=useBack?'Show the first picture':'Show the answer picture';
+  var h='<p class="sec">'+c.sec+'</p><p class="q">'+c.q+'</p>';
+  if(flipped){
+    if(two){h+=key(c.items2)+more(c.more2)}
+    else if(c.single){h+='<p class="ans">'+c.items[0][0]+'</p>'+(c.items[0][1]?'<p>'+c.items[0][1]+'</p>':'')+more(c.more).replace('class="more"','class="more" style="border-top:0;padding-top:0;margin-top:0"')}
+    else{h+=key(c.items)+more(c.more)}
+    a.innerHTML='<button id="again">Again<kbd>1</kbd></button><button id="good">Got it<kbd>2</kbd></button>';
+    $('again').onclick=function(){rate(false)};$('good').onclick=function(){rate(true)};
+  }else{
+    a.innerHTML='<button id="flip">Show answer<kbd>Space</kbd></button>';
+    $('flip').onclick=flip;
+  }
+  t.className=flipped?'back':'';t.innerHTML=h;t.scrollTop=0;bar();
+  var nx=queue[1]&&byId[queue[1]];if(nx){(new Image()).src=nx.img;if(nx.img2)(new Image()).src=nx.img2}
+}
+function flip(){if(!cur||flipped)return;flipped=true;showBack=true;draw()}
+function rate(ok){
+  if(!cur)return;var id=queue.shift();
+  if(ok){if(!missed[id])st.ok[id]=1}else{missed[id]=1;delete st.ok[id];queue.splice(Math.min(4,queue.length),0,id)}
+  save();fillSecs();next();
+}
+$('swap').onclick=function(e){e.stopPropagation();showBack=!showBack;draw()};
+$('pic').onclick=function(){if(!cur)return;$('zimg').src=$('img').src;$('zoom').style.display='flex'};
+$('zoom').onclick=function(){$('zoom').style.display='none'};
+$('shuf').onclick=function(){shuffle=!shuffle;st.shuffle=shuffle;save();start()};
+$('reset').onclick=function(){st.ok={};save();fillSecs();start()};
+secsel.onchange=start;modesel.onchange=start;
+document.addEventListener('keydown',function(e){
+  if(e.target.tagName==='SELECT')return;
+  if($('zoom').style.display==='flex'){$('zoom').style.display='none';return}
+  if(e.key===' '||e.key==='Enter'){e.preventDefault();if(!flipped)flip();else rate(true)}
+  else if(e.key==='1'&&flipped)rate(false);
+  else if(e.key==='2'&&flipped)rate(true);
+  else if(e.key==='ArrowRight'&&cur){e.preventDefault();if(!flipped)flip();else rate(true)}
+  else if(e.key==='ArrowLeft'&&cur&&flipped){flipped=false;draw()}
+  else if((e.key==='p'||e.key==='P')&&cur&&cur.img2&&flipped){showBack=!showBack;draw()}
+});
+fillSecs();if(st.mode)modesel.value=st.mode;start();
+})();
+</script>
+</body>
+</html>
