@@ -16,6 +16,8 @@ body{background:var(--bg);color:var(--ink);font:17px/1.45 -apple-system,BlinkMac
 #bar .sp{flex:1}
 #bar button{font:inherit;color:var(--mut);background:none;border:0;cursor:pointer;padding:2px 4px}
 #bar button:hover{color:var(--ink);text-decoration:underline}
+#alt{color:var(--mut);white-space:nowrap;text-decoration:none}
+#alt:hover{color:var(--ink);text-decoration:underline}
 #prog{font-variant-numeric:tabular-nums;white-space:nowrap}
 #bar button{white-space:nowrap}
 #track{position:fixed;left:0;top:0;height:3px;background:var(--accent);width:0;transition:width .25s}
@@ -149,6 +151,7 @@ kbd{font:12px ui-monospace,Menlo,monospace;background:rgba(0,0,0,.08);border-rad
   <span id="prog"></span>
   <span class="sp"></span>
   <button id="shuf" title="Mix the order">Shuffle: off</button>
+  <a id="alt" href="phone.html">Phone page</a>
 </div>
 <div id="card">
   <div id="pic"><div id="frame"><img id="img" alt=""><div id="boxes"></div></div><button id="swap" hidden></button><button id="fitbtn" hidden>Fit picture</button></div>
@@ -162,7 +165,7 @@ kbd{font:12px ui-monospace,Menlo,monospace;background:rgba(0,0,0,.08);border-rad
 <script src="cards.js?v=a200f896"></script>
 <script>
 (function(){
-var KEY='renal-bio-cards-v1';
+var KEY='renal-bio-cards-v1',DD=false; /* DD: phone page, pictures only inside the dropdown */
 var st={};try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
 st.star=st.star||{};
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
@@ -308,7 +311,7 @@ function showPic(p){
 function fmt(s){return esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')}
 function more(c){
   if(!c.m)return '';
-  return '<details class="more" id="more"><summary>Explain it more<kbd>E</kbd></summary><div class="mb">'+c.m.split(/\n+/).map(function(p){return '<p>'+fmt(p)+'</p>'}).join('')+(c.k==='t'&&c.bp?c.bp.map(function(p){return '<div class="mp"><img src="'+p.f+'" width="'+p.w+'" height="'+p.h+'" alt="" title="Click to enlarge"></div>'}).join(''):'')+'</div></details>';
+  return '<details class="more" id="more"><summary>Explain it more<kbd>E</kbd></summary><div class="mb">'+c.m.split(/\n+/).map(function(p){return '<p>'+fmt(p)+'</p>'}).join('')+(DD&&c.k==='t'&&c.bp?c.bp.map(function(p){return '<div class="mp"><img src="'+p.f+'" width="'+p.w+'" height="'+p.h+'" alt="" title="Click to enlarge"></div>'}).join(''):'')+'</div></details>';
 }
 function draw(){
   var c=cur,t=$('txt'),a=$('act'),bx=$('boxes'),sw=$('swap');
@@ -326,7 +329,7 @@ function draw(){
     if(flipped&&c.n)h+='<p class="note">'+fmt(c.n)+'</p>';
     if(flipped)h+=more(c);
   }else{
-    var pics=c.fp||[];
+    var pics=DD?(c.fp||[]):(flipped?(c.bp||c.fp||[]):(c.fp||[]));
     if(pi>=pics.length)pi=0;
     showPic(pics.length?pics[pi]:null);
     if(pics.length){card.classList.add('zoomable')}
@@ -341,7 +344,7 @@ function draw(){
   Array.prototype.forEach.call(t.querySelectorAll('.mp img'),function(im){im.onclick=function(){$('zimg').src=im.getAttribute('src');$('zoom').style.display='flex'}});
   var mo=$('more');if(mo)mo.addEventListener('toggle',function(){if(mq.matches){fit();if(mo.open)setTimeout(function(){mo.scrollIntoView({block:'nearest',behavior:'smooth'})},60)}});
   var nx=list[idx+1]&&byId[list[idx+1]];
-  if(nx){var np=nx.k==='p'?[nx.p]:(nx.fp||[]);np.slice(0,2).forEach(function(p){(new Image()).src=p.f})}
+  if(nx){var np=nx.k==='p'?[nx.p]:(DD?(nx.fp||[]):(nx.fp||[]).concat(nx.bp||[]));np.slice(0,2).forEach(function(p){(new Image()).src=p.f})}
 }
 function flip(){if(!cur)return;flipped=!flipped;pi=0;draw()}
 $('swap').onclick=function(e){e.stopPropagation();pi++;draw()};
