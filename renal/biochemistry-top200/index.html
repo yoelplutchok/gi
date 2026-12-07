@@ -95,6 +95,24 @@ section.sec{padding-top:26px}
 .slides img{display:block;width:100%;max-width:760px;height:auto;border:1px solid var(--rule-2);border-radius:4px;background:#fff;cursor:zoom-in}
 .slides figcaption{margin-top:3px;font-size:.8rem;color:var(--ink-2)}
 .slides figcaption small{color:var(--ink-3)}
+/* ---- metabolic-map note (Top 200): text first, then sharp crops of the map; a wide crop scrolls sideways instead of shrinking ---- */
+.mapd>summary{color:var(--accent)}
+.mapd .mlv{text-transform:none;letter-spacing:0;font-weight:600;font-size:.74rem;color:var(--ink-2);margin-left:6px;padding:1px 8px;border:1px solid var(--rule-2);border-radius:99px}
+.mapd .mlv1{color:var(--accent);border-color:var(--accent)}
+.mapt{font-family:var(--serif,Georgia,serif);font-size:.97rem;color:var(--ink);margin-top:6px;padding:2px 12px;border-left:3px solid var(--accent);overflow-wrap:anywhere}
+.mapt p{margin:.4em 0}.mapt ul{margin:.35em 0;padding-left:1.25em}.mapt li{margin:.12em 0}
+.mapt b{font-weight:600;color:var(--accent)}
+.mapt sub,.mapt sup{font-size:.72em;line-height:0}
+.slides figure.mapfig{margin:10px 0 0}
+.slides .mapfig figcaption{margin:0 0 4px;font-size:.8rem;color:var(--ink-2)}
+.slides .mapfig figcaption b{color:var(--ink)}
+.mapfig .wide{display:none;color:var(--accent);font-weight:600}.mapfig.iswide .wide{display:inline}
+.mapscroll{overflow-x:auto}
+.slides .mapscroll img{display:block;width:max(var(--a),min(100%,var(--b)));max-width:none;max-height:none;height:auto;border:1px solid var(--rule-2);border-radius:4px;background:#fff}
+.mapsrc{font-size:.76rem;color:var(--ink-3);margin:8px 0 0}
+.mapsrc a{color:var(--accent)}
+.badge.mapb{border-color:var(--accent);color:var(--accent)}
+a.btn{text-decoration:none;display:inline-block}
 .src{font-size:.8rem;color:var(--ink-2)}
 .src ul{margin:4px 0 0;padding-left:16px}
 .src li{overflow-wrap:anywhere}
@@ -186,6 +204,7 @@ details.qlist[open]>summary{border-bottom:1px solid var(--rule)}
   <div class="controls">
     <button class="btn" id="reset" type="button">Clear my answers</button>
     <button class="btn" id="qall" type="button">Show all questions</button>
+    <a class="btn" href="metabolic-map.pdf" target="_blank" rel="noopener">Open the metabolic map</a>
   </div>
 </header>
 <nav class="toc" id="toc" aria-label="Topics"></nav>
@@ -194,7 +213,7 @@ details.qlist[open]>summary{border-bottom:1px solid var(--rule)}
 </main>
 <button class="btn floatreset" id="reset2" type="button" hidden>Clear my answers</button>
 
-<script src="data.js?v=a6a10eaa"></script>
+<script src="data.js?v=35d38600"></script>
 <script>
 (function(){
 const D=window.PDQ, KEY="renalbio200";
@@ -217,9 +236,15 @@ function card(q,num,tag){
   const b=q.src.slice(0,3).map(s=>`<span class="badge${s.y?" sem":""}${s.nw?" new":""}" title="${esc(s.n)}">${esc(s.t)}</span>`).join("")+(q.src.length>3?`<span class="badge">+${q.src.length-3}</span>`:"");
   const im=q.img&&q.img.length?`<div class="qimgs">${q.img.map(f=>`<img class="qimg zoomable" loading="lazy" src="${esc(f)}" alt="Question picture">`).join("")}</div>`:"";
   const au=q.au&&q.au.length?`<div class="auds">${q.au.map((a,i)=>`<label><span class="at" data-t="${esc(a.t)}" data-n="${q.au.length>1?"Recording "+(i+1):"Recording"}">${q.au.length>1?"Recording "+(i+1):"Recording"}</span><audio controls preload="none" src="${esc(a.f)}"></audio></label>`).join("")}</div>`:"";
-  return `<article class="q${stars[q.id]?" starred":""}" data-id="${esc(q.id)}"><header><span class="qn">${num}</span>${tag||""}${b}<button class="star" type="button" aria-pressed="${!!stars[q.id]}" aria-label="Star this question" title="Star">${stars[q.id]?"★":"☆"}</button></header>
+  return `<article class="q${stars[q.id]?" starred":""}" data-id="${esc(q.id)}"><header><span class="qn">${num}</span>${tag||""}${b}${q.mp?`<span class="badge mapb" title="After you answer, a note shows how to read this answer off the metabolic map">Map</span>`:""}<button class="star" type="button" aria-pressed="${!!stars[q.id]}" aria-label="Star this question" title="Star">${stars[q.id]?"★":"☆"}</button></header>
     <div class="stem">${q.s}</div>${im}${au}<div class="opts">${optsHTML(q)}</div><div class="verdict" hidden></div><div class="reveal" hidden></div></article>`; }
 
+let MAPOPEN=!!store.get(KEY+"-mapopen");
+function mapHTML(m){ return `<details class="slides mapd"${MAPOPEN?" open":""}><summary>On the metabolic map <span class="mlv mlv${m.l}">${m.l===1?"the map answers this":"the map gives part of the answer"}</span></summary>`
+  +`<div class="mapt">${m.t}</div>`
+  +m.imgs.map(i=>`<figure class="mapfig"><figcaption>${i.sq?`<b>Square ${i.sq}</b> · `:""}${esc(i.p)}<span class="wide"> · scroll sideways to see the rest</span></figcaption><div class="mapscroll" data-fx="${i.fx}"><img class="zoomable" loading="lazy" src="${esc(i.src)}" width="${i.w}" height="${i.h}" style="--a:${Math.round(i.pt*1.12)}px;--b:${Math.round(i.pt*1.6)}px" alt="Metabolic map: ${esc(i.p)}" data-cap="${i.sq?"Square "+i.sq+" · ":""}${esc(i.p)} · Stanford Medicine, Pathways of Human Metabolism"></div></figure>`).join("")
+  +`<p class="mapsrc">Yellow marks where to look. Click a picture to enlarge it. <a href="metabolic-map.pdf" target="_blank" rel="noopener">Open the whole map</a> · Stanford Medicine, Pathways of Human Metabolism, version 10.23, CC BY-NC-ND 4.0.</p></details>`; }
+function mapCentre(d){ d.querySelectorAll(".mapscroll").forEach(s=>{ s.parentNode.classList.toggle("iswide",s.scrollWidth>s.clientWidth+4); if(s.scrollWidth>s.clientWidth) s.scrollLeft=Math.max(0,(+s.dataset.fx)*s.scrollWidth-s.clientWidth/2); }); }
 function answer(el,q,picked){
   const G=q.a, ok=G.includes(picked), v=el.querySelector(".verdict");
   v.className="verdict "+(ok?"ok":"no"); v.innerHTML=(ok?"Correct":"Not quite")+`<button class="again" type="button">Try again</button>`; v.hidden=false;
@@ -227,9 +252,12 @@ function answer(el,q,picked){
   if(q.fix) h+=`<div class="fixbox"><span class="lab">Correction</span>${q.fix}</div>`;
   if(q.why) h+=`<div class="why"><span class="lab">Why</span>${q.why}</div>`;
   if(q.li&&q.li.length) h+=`<div class="listen"><span class="lab">Listen</span>${q.li.map(l=>`<a href="${esc(l.u)}" target="_blank" rel="noopener">▶ ${esc(l.t)}</a>`).join("")}</div>`;
+  if(q.mp) h+=mapHTML(q.mp);
   if(q.sl&&q.sl.length) h+=`<details class="slides"><summary>${q.sl.length>1?"Pictures ("+q.sl.length+")":"Picture"}</summary>${q.sl.map(s=>`<figure><img class="zoomable" loading="lazy" src="${esc(s.src)}" alt="${esc(s.capt)}" data-cap="${esc(s.capt)}"><figcaption>${s.cap} <small>· ${esc(s.where)}</small></figcaption></figure>`).join("")}</details>`;
   h+=`<details class="src"><summary>Sources (${q.src.length})</summary><ul>${q.src.map(s=>`<li>${esc(s.n)}${s.p?" — "+esc(s.p):""}</li>`).join("")}</ul></details>`;
   const r=el.querySelector(".reveal"); r.innerHTML=h; r.hidden=false;
+  r.querySelectorAll("details.mapd").forEach(d=>{ if(d.open) requestAnimationFrame(()=>mapCentre(d));
+    d.addEventListener("toggle",function(){ MAPOPEN=this.open; store.set(KEY+"-mapopen",MAPOPEN); if(this.open) mapCentre(this); }); });
   el.querySelectorAll(".auds .at").forEach(a=>a.textContent=a.dataset.t);
   el.querySelectorAll(".opt").forEach(b=>{ b.disabled=true; b.querySelectorAll(".mk").forEach(m=>m.remove()); const i=+b.dataset.i;
     if(G.includes(i)){ b.classList.add("right"); b.insertAdjacentHTML("beforeend",'<span class="mk">✓</span>'); }
@@ -248,7 +276,7 @@ const T2=store.get(KEY+"-t2")||{};
 const QO=store.get(KEY+"-qo")||{};   // which topics have their Questions dropdown open
 const core=D.q.filter(q=>q.t!==2), nmore=D.q.length-core.length, num={};
 core.forEach((q,i)=>num[q.id]=i+1);
-$("#tally").innerHTML=`<span><b>${core.length}</b> questions</span><span><b>${D.secs.reduce((a,s)=>a+s.subs.length,0)}</b> topics</span>`;
+$("#tally").innerHTML=`<span><b>${core.length}</b> questions</span><span><b>${D.secs.reduce((a,s)=>a+s.subs.length,0)}</b> topics</span><span><b>${core.filter(q=>q.mp).length}</b> with a metabolic map note</span>`;
 let toc="<h3>Topics</h3><ol>", html="";
 D.secs.forEach((S,si)=>{
   const qs=D.q.filter(q=>q.sec===S.k); if(!qs.length) return; const nc=qs.filter(q=>q.t!==2).length;
