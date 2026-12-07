@@ -173,9 +173,31 @@ details.qlist>summary{font-family:var(--sans);font-weight:700;font-size:.8rem;le
 details.qlist>summary span{text-transform:none;letter-spacing:0;font-weight:600;color:var(--ink-2);font-size:.86rem;margin-left:4px}
 details.qlist[open]>summary{border-bottom:1px solid var(--rule)}
 .qbody{padding:2px 12px 10px}
+/* ---- highlighter (Top-N pages) ---- */
+mark.hl{background:#FFE36E;color:inherit;border-radius:2px;padding:0 1px;box-decoration-break:clone;-webkit-box-decoration-break:clone}mark.hl.hg{background:#BDEBC4}mark.hl.hp{background:#F8C8DC}span.hlu{text-decoration:underline;text-decoration-color:#C0392B;text-decoration-thickness:2px;text-underline-offset:3px}span.hlb{font-weight:700}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) mark.hl{background:rgba(240,196,107,.38)} :root:not([data-theme="light"]) mark.hl.hg{background:rgba(134,210,156,.32)} :root:not([data-theme="light"]) mark.hl.hp{background:rgba(241,154,190,.32)}}
+:root[data-theme="dark"] mark.hl{background:rgba(240,196,107,.38)} :root[data-theme="dark"] mark.hl.hg{background:rgba(134,210,156,.32)} :root[data-theme="dark"] mark.hl.hp{background:rgba(241,154,190,.32)}
+#hltools{position:fixed;z-index:70;display:flex;gap:4px;padding:5px;background:var(--ink);border-radius:8px;box-shadow:0 4px 14px var(--shadow);font-family:var(--sans)}
+#hltools[hidden]{display:none}
+#hltools button{font-family:var(--sans);font-size:.8rem;font-weight:600;border:0;border-radius:5px;padding:5px 9px;cursor:pointer;color:var(--ink);background:var(--paper)}
+#hltools button:hover{outline:2px solid var(--accent)}
+#hltools .sw{width:26px;padding:5px 0}
+#hltools .sw.y{background:#FFE36E}#hltools .sw.g{background:#BDEBC4}#hltools .sw.p{background:#F8C8DC}
+#hltools .u{text-decoration:underline;text-decoration-color:#C0392B;text-decoration-thickness:2px}
+#hltools .b{font-weight:800}
+/* ---- score (as on the PD page) ---- */
+.scoreline{margin-top:14px;font-family:var(--sans);font-size:.92rem;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.scoreline b{color:var(--accent);font-size:1.3rem;font-weight:700;margin-right:8px}
+.sechead .sc{color:var(--accent);font-weight:600;font-variant-numeric:tabular-nums}
+.floatbar{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 16px);z-index:20;display:flex;gap:8px;align-items:stretch}
+.floatbar .floatreset{position:static}
+.floatscore{font-family:var(--sans);font-size:.84rem;font-weight:600;color:var(--ink);background:var(--paper);border:1px solid var(--rule-2);border-radius:6px;padding:7px 14px;box-shadow:0 2px 8px var(--shadow);font-variant-numeric:tabular-nums}
+.floatscore[hidden]{display:none}
+.floatscore b{color:var(--accent)}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 
+<div id="hltools" hidden role="toolbar" aria-label="Mark the selected text"><button type="button" class="sw y" data-a="y" title="Highlight yellow (H)" aria-label="Highlight yellow"></button><button type="button" class="sw g" data-a="g" title="Highlight green" aria-label="Highlight green"></button><button type="button" class="sw p" data-a="p" title="Highlight pink" aria-label="Highlight pink"></button><button type="button" class="b" data-a="b" title="Bold (B)">B</button><button type="button" class="u" data-a="u" title="Underline (U)">U</button><button type="button" data-a="x" title="Erase highlights, bold and underlines in the selection (E)">Erase</button></div>
 </head>
 <body>
 <main class="wrap">
@@ -183,16 +205,18 @@ details.qlist[open]>summary{border-bottom:1px solid var(--rule)}
   <div class="eyebrow">Physiology I · Renal module exam · Wednesday, December 9, 2026</div>
   <h1>Renal Physiology: Top 250</h1>
   <div class="tally" id="tally"></div>
+  <div class="scoreline" id="score" aria-live="polite"></div>
   <div class="controls">
     <button class="btn" id="reset" type="button">Clear my answers</button>
     <button class="btn" id="qall" type="button">Show all questions</button>
+    <button class="btn" id="hlclear" type="button" title="Select any text in a question, an explanation or the notes to highlight, bold or underline it (keys H, B, U; E erases)">Clear highlights</button>
   </div>
 </header>
 <nav class="toc" id="toc" aria-label="Topics"></nav>
 <div id="body"></div>
 <p class="foot" id="foot"></p>
 </main>
-<button class="btn floatreset" id="reset2" type="button" hidden>Clear my answers</button>
+<div class="floatbar"><span class="floatscore" id="fscore" hidden></span><button class="btn floatreset" id="reset2" type="button" hidden>Clear my answers</button></div>
 
 <script src="data.js?v=26340e1f"></script>
 <script>
@@ -205,6 +229,10 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const strip=h=>String(h).replace(/<[^>]+>/g,"").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"');
 const byId={}; D.q.forEach(q=>{byId[q.id]=q;(q.sl||[]).forEach(s=>s.capt=strip(s.cap));});
+const HL=store.get(KEY+"-hl")||{};   // saved highlights, by block
+const HLSEL="mark.hl,span.hlu,span.hlb";   // defined here, before the first render, because saved highlights are re-applied while the page is built
+let first=store.get(KEY+"-first");   // score = right on the first try. 1/0 per question, kept until "Clear my answers"; "Try again" does not change it
+if(!first){ first={}; Object.keys(done).forEach(id=>{ const q=byId[id]; if(q&&q.o[done[id]]!=null) first[id]=q.a.includes(done[id])?1:0; }); store.set(KEY+"-first",first); }
 const L="ABCDEFGH";
 function rnd(n){ try{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n}catch(e){return Math.floor(Math.random()*n)} }
 function fixedOrder(q){ return q.pin||q.o.length<3; }   // true/false and pinned sets keep their order
@@ -218,18 +246,18 @@ function card(q,num,tag){
   const im=q.img&&q.img.length?`<div class="qimgs">${q.img.map(f=>`<img class="qimg zoomable" loading="lazy" src="${esc(f)}" alt="Question picture">`).join("")}</div>`:"";
   const au=q.au&&q.au.length?`<div class="auds">${q.au.map((a,i)=>`<label><span class="at" data-t="${esc(a.t)}" data-n="${q.au.length>1?"Recording "+(i+1):"Recording"}">${q.au.length>1?"Recording "+(i+1):"Recording"}</span><audio controls preload="none" src="${esc(a.f)}"></audio></label>`).join("")}</div>`:"";
   return `<article class="q${stars[q.id]?" starred":""}" data-id="${esc(q.id)}"><header><span class="qn">${num}</span>${tag||""}${b}<button class="star" type="button" aria-pressed="${!!stars[q.id]}" aria-label="Star this question" title="Star">${stars[q.id]?"★":"☆"}</button></header>
-    <div class="stem">${q.s}</div>${im}${au}<div class="opts">${optsHTML(q)}</div><div class="verdict" hidden></div><div class="reveal" hidden></div></article>`; }
+    <div class="stem" data-hk="s:${esc(q.id)}">${q.s}</div>${im}${au}<div class="opts">${optsHTML(q)}</div><div class="verdict" hidden></div><div class="reveal" hidden></div></article>`; }
 
 function answer(el,q,picked){
   const G=q.a, ok=G.includes(picked), v=el.querySelector(".verdict");
   v.className="verdict "+(ok?"ok":"no"); v.innerHTML=(ok?"Correct":"Not quite")+`<button class="again" type="button">Try again</button>`; v.hidden=false;
-  let h=`<div class="ans"><span class="lab">${G.length>1?"Accepted answers":"Answer"}</span>${G.map(i=>q.o[i]).join("  /  ")}</div>`;
-  if(q.fix) h+=`<div class="fixbox"><span class="lab">Correction</span>${q.fix}</div>`;
-  if(q.why) h+=`<div class="why"><span class="lab">Why</span>${q.why}</div>`;
+  let h=`<div class="ans" data-hk="a:${esc(q.id)}"><span class="lab">${G.length>1?"Accepted answers":"Answer"}</span>${G.map(i=>q.o[i]).join("  /  ")}</div>`;
+  if(q.fix) h+=`<div class="fixbox" data-hk="f:${esc(q.id)}"><span class="lab">Correction</span>${q.fix}</div>`;
+  if(q.why) h+=`<div class="why" data-hk="w:${esc(q.id)}"><span class="lab">Why</span>${q.why}</div>`;
   if(q.li&&q.li.length) h+=`<div class="listen"><span class="lab">Listen</span>${q.li.map(l=>`<a href="${esc(l.u)}" target="_blank" rel="noopener">▶ ${esc(l.t)}</a>`).join("")}</div>`;
   if(q.sl&&q.sl.length) h+=`<details class="slides"><summary>${q.sl.length>1?"Pictures ("+q.sl.length+")":"Picture"}</summary>${q.sl.map(s=>`<figure><img class="zoomable" loading="lazy" src="${esc(s.src)}" alt="${esc(s.capt)}" data-cap="${esc(s.capt)}"><figcaption>${s.cap} <small>· ${esc(s.where)}</small></figcaption></figure>`).join("")}</details>`;
   h+=`<details class="src"><summary>Sources (${q.src.length})</summary><ul>${q.src.map(s=>`<li>${esc(s.n)}${s.p?" — "+esc(s.p):""}</li>`).join("")}</ul></details>`;
-  const r=el.querySelector(".reveal"); r.innerHTML=h; r.hidden=false;
+  const r=el.querySelector(".reveal"); r.innerHTML=h; r.hidden=false; r.querySelectorAll("[data-hk]").forEach(applyHL);
   el.querySelectorAll(".auds .at").forEach(a=>a.textContent=a.dataset.t);
   el.querySelectorAll(".opt").forEach(b=>{ b.disabled=true; b.querySelectorAll(".mk").forEach(m=>m.remove()); const i=+b.dataset.i;
     if(G.includes(i)){ b.classList.add("right"); b.insertAdjacentHTML("beforeend",'<span class="mk">✓</span>'); }
@@ -241,7 +269,14 @@ function resetCard(el,q,reshuffle){
   if(reshuffle&&!fixedOrder(q)){ ord[q.id]=shuffled(q,order(q)); }
   el.querySelector(".opts").innerHTML=optsHTML(q);
 }
-function score(){ $("#reset2").hidden=!Object.keys(done).some(k=>byId[k])&&!Object.keys(nq).length; }   // no score display (removed at his request); only shows the floating Clear button once something is answered
+function pct(r,n){ return (r===n?100:Math.min(99,Math.round(100*r/n)))+"%"; }
+function score(){   // Dec 7: he asked for the % right, as on the PD page. Whole page under the title + corner chip; each section in its sticky heading
+  $("#reset2").hidden=!Object.keys(done).some(k=>byId[k])&&!Object.keys(nq).length&&!Object.keys(first).length;
+  let r=0, n=0; const per={};
+  for(const id in first){ const q=byId[id]; if(!q) continue; n++; r+=first[id]; const p=per[q.sec]||(per[q.sec]=[0,0]); p[0]+=first[id]; p[1]++; }
+  $("#score").innerHTML=n?`<b>${pct(r,n)}</b>${r} right out of ${n} answered, counting your first try on each question`:"Your score shows here once you answer a question.";
+  const f=$("#fscore"); f.hidden=!n; if(n) f.innerHTML=`Score <b>${pct(r,n)}</b> · ${r} of ${n}`;
+  document.querySelectorAll(".sechead .sc").forEach(el=>{ const p=per[el.dataset.k]; el.textContent=p?`${pct(p[0],p[1])} right (${p[0]} of ${p[1]}) · `:""; }); }
 
 // ---- render (Nov 29: no filters; core questions numbered 1..N, the rest in a closed "More questions" dropdown at the end of each topic)
 const T2=store.get(KEY+"-t2")||{};
@@ -253,7 +288,7 @@ let toc="<h3>Topics</h3><ol>", html="";
 D.secs.forEach((S,si)=>{
   const qs=D.q.filter(q=>q.sec===S.k); if(!qs.length) return; const nc=qs.filter(q=>q.t!==2).length;
   toc+=`<li><a href="#s-${S.k}"><span class="id">${si+1}</span>${esc(S.t)}</a><span class="n">${nc}</span><span class="subs">${S.subs.map(u=>`<a href="#u-${u.k}">${esc(u.t)}</a>`).join('<span class="dot">·</span>')}</span></li>`;
-  html+=`<section class="sec" id="s-${S.k}"><div class="sechead"><h2><span class="id">${si+1}</span>${esc(S.t)}</h2><span class="n">${nc} questions${qs.length>nc?` · ${qs.length-nc} more`:""}</span></div>`;
+  html+=`<section class="sec" id="s-${S.k}"><div class="sechead"><h2><span class="id">${si+1}</span>${esc(S.t)}</h2><span class="n"><span class="sc" data-k="${S.k}"></span>${nc} questions${qs.length>nc?` · ${qs.length-nc} more`:""}</span></div>`;
   S.subs.forEach(u=>{ const uq=qs.filter(q=>q.sub===u.k); if(!uq.length&&!((D.notes||{})[u.k]||[]).length) return;
     const uc=uq.filter(q=>q.t!==2), um=uq.filter(q=>q.t===2);
     const N=(D.notes||{})[u.k]||[]; const nh=N.length?`<details class="notes" data-k="${u.k}"><summary>Notes <span>${N.map(x=>esc(x.t)).join(" · ")}</span></summary><div class="nbody"></div></details>`:"";
@@ -265,6 +300,7 @@ D.secs.forEach((S,si)=>{
     html+=`<div class="sub" id="u-${u.k}"><div class="subhead"><h3>${esc(u.t)}</h3><span class="n">${rng}${um.length?` · ${um.length} more`:""}</span></div>${nh}${uc.length?`<details class="qlist" data-k="${u.k}"${QO[u.k]?" open":""}><summary>${uc.length>1?"Questions":"Question"} <span>${rng.replace(/^Questions? /,"")}${uc.length>1?` (${uc.length})`:""}</span></summary><div class="qbody">${uc.map(q=>card(q,num[q.id])).join("")}${more}</div></details>`:more}</div>`; });
   html+=`</section>`; });
 $("#toc").innerHTML=toc+"</ol>"; $("#body").innerHTML=html;
+document.querySelectorAll(".stem[data-hk]").forEach(b=>{ if(HL[b.dataset.hk]) applyHL(b); });
 $("#foot").textContent=D.meta.foot||"";
 document.querySelectorAll(".q").forEach(el=>{ const q=byId[el.dataset.id]; if(q&&done[q.id]!=null&&q.o[done[q.id]]!=null) answer(el,q,done[q.id]); });
 score();
@@ -275,8 +311,9 @@ const NCSS="\n/* One reading column. Colour carries meaning:\n   red arrow = ris
 function nShow(q,pick){ const bs=q.querySelectorAll("button"), a=+q.dataset.a; q.classList.add("done"); if(bs[a]) bs[a].classList.add("right"); if(pick!==a&&bs[pick]) bs[pick].classList.add("wrong"); const w=q.querySelector(".why"); if(w) w.hidden=false; }
 function nReset(q){ q.classList.remove("done"); const w=q.querySelector(".why"); if(w) w.hidden=true; q.querySelectorAll("button").forEach(b=>b.classList.remove("right","wrong")); }
 function fillNotes(d){ const b=d.querySelector(".nbody"); if(b.shadowRoot) return; const N=D.notes[d.dataset.k]; const sr=b.attachShadow({mode:"open"});
-  sr.innerHTML=`<style>${NCSS}</style><div class="page"><section class="chap" style="--c:${esc(N[0].c||"#0f766e")}">${N.map(x=>`<h3>${esc(x.t)}</h3>${x.h}`).join("")}</section></div>`;
+  sr.innerHTML=`<style>${NCSS}mark.hl{background:#FFE36E;color:inherit;border-radius:2px;padding:0 1px;box-decoration-break:clone;-webkit-box-decoration-break:clone}mark.hl.hg{background:#BDEBC4}mark.hl.hp{background:#F8C8DC}span.hlu{text-decoration:underline;text-decoration-color:#C0392B;text-decoration-thickness:2px;text-underline-offset:3px}span.hlb{font-weight:700}</style><div class="page"><section class="chap" style="--c:${esc(N[0].c||"#0f766e")}">${N.map(x=>`<h3>${esc(x.t)}</h3>${x.h}`).join("")}</section></div>`;
   sr.querySelectorAll(".q").forEach(q=>{ if(nq[q.id]!=null) nShow(q,nq[q.id]); });
+  const pg=sr.querySelector(".page"); pg.dataset.hk="n:"+d.dataset.k; applyHL(pg);
   sr.addEventListener("click",e=>{
     const im=e.target.closest("figure img"); if(im){ const fc=im.closest("figure").querySelector("figcaption"); if(fc&&!im.dataset.cap) im.dataset.cap=fc.textContent.trim(); openLB(im); return; }
     const bt=e.target.closest(".q button"); if(!bt) return; const q=bt.closest(".q"); if(q.classList.contains("done")) return;
@@ -287,12 +324,62 @@ function qallLabel(){ const ds=[...document.querySelectorAll("details.qlist")]; 
 document.querySelectorAll("details.qlist").forEach(d=>d.addEventListener("toggle",function(){ if(this.open) QO[this.dataset.k]=1; else delete QO[this.dataset.k]; store.set(KEY+"-qo",QO); qallLabel(); }));
 $("#qall").onclick=function(){ const ds=[...document.querySelectorAll("details.qlist")], open=!ds.every(d=>d.open); ds.forEach(d=>d.open=open); qallLabel(); };
 qallLabel();
+// ---- highlighter (Dec 7): each block with data-hk keeps [start,end,type,text] ranges (character offsets in the block's text).
+// y/g/p = highlight colours, b = bold, u = underline. The notes sit in shadow roots, so the selection is read with getComposedRanges.
+function hlRoots(){ return [...document.querySelectorAll(".nbody")].map(b=>b.shadowRoot).filter(Boolean); }
+function hlBlocks(){ const out=[...document.querySelectorAll("[data-hk]")]; hlRoots().forEach(sr=>out.push(...sr.querySelectorAll("[data-hk]"))); return out; }
+function curRange(){ const sel=getSelection(); if(!sel) return null; const roots=hlRoots();
+  if(sel.getComposedRanges&&roots.length){ let cr=null; try{ cr=sel.getComposedRanges({shadowRoots:roots})[0]; }catch(e){ try{ cr=sel.getComposedRanges(...roots)[0]; }catch(e2){} }
+    if(cr&&!cr.collapsed){ try{ const r=document.createRange(); r.setStart(cr.startContainer,cr.startOffset); r.setEnd(cr.endContainer,cr.endOffset); if(!r.collapsed) return r; }catch(e){} } }
+  for(const sr of roots){ if(sr.getSelection){ const s=sr.getSelection(); if(s&&s.rangeCount&&!s.isCollapsed){ const r=s.getRangeAt(0); if(!r.collapsed&&sr.contains(r.startContainer)) return r; } } }
+  if(sel.rangeCount&&!sel.isCollapsed){ const r=sel.getRangeAt(0); if(!r.collapsed) return r; } return null; }
+function tnodes(el){ const out=[], w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement&&n.parentElement.closest(".nohl,style")?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT}); let n; while((n=w.nextNode())) out.push(n); return out; }
+function blockText(b){ return tnodes(b).map(t=>t.data).join(""); }
+function offIn(b,cont,off){ const r=document.createRange(); r.setStart(cont,off); r.collapse(true); let n=0;
+  for(const t of tnodes(b)){ if(t===cont) return n+off; if(r.comparePoint(t,t.length)<0) n+=t.length; else return n; } return n; }
+function unwrapHL(b){ b.querySelectorAll(HLSEL).forEach(m=>m.replaceWith(...m.childNodes)); b.normalize(); }
+function wrapRange(b,s,e,mk){ let n=0; for(const t of tnodes(b)){ const L=t.data.length, a=n, z=n+L; n=z; if(z<=s||a>=e) continue;
+  const st=Math.max(s,a)-a, en=Math.min(e,z)-a; if(en<=st) continue; let node=t; if(st>0) node=node.splitText(st); if(en-st<node.data.length) node.splitText(en-st);
+  const w=mk(); node.parentNode.insertBefore(w,node); w.appendChild(node); } }
+function applyHL(b){ if(!b.dataset.hk) return; if(b.querySelector(HLSEL)) unwrapHL(b); const L=HL[b.dataset.hk]; if(!L||!L.length) return; const txt=blockText(b);
+  for(const it of L){ let s=it[0], e=it[1]; if(txt.slice(s,e)!==it[3]){ const j=txt.indexOf(it[3]); if(j<0) continue; s=j; e=j+it[3].length; }
+    wrapRange(b,s,e,()=>{ const ty=it[2], m=document.createElement(ty==="u"||ty==="b"?"span":"mark"); m.className=ty==="u"?"hlu":ty==="b"?"hlb":("hl"+(ty==="g"?" hg":ty==="p"?" hp":"")); return m; }); } }
+function hlCat(ty){ return ty==="u"||ty==="b"?ty:"h"; }
+function cut(L,s,e,pred){ const out=[]; for(const it of L){ if(!pred(it)||it[1]<=s||it[0]>=e){ out.push(it); continue; } if(it[0]<s) out.push([it[0],s,it[2]]); if(it[1]>e) out.push([e,it[1],it[2]]); } return out; }
+function addHL(k,s,e,ty,txt){ let L=HL[k]||[];
+  if(ty==="x") L=cut(L,s,e,()=>true);
+  else { const c=hlCat(ty); L=cut(L,s,e,it=>hlCat(it[2])===c); let ns=s, ne=e;
+    L=L.filter(it=>{ if(it[2]===ty&&it[1]>=ns&&it[0]<=ne){ ns=Math.min(ns,it[0]); ne=Math.max(ne,it[1]); return false; } return true; }); L.push([ns,ne,ty]); }
+  L=L.filter(it=>it[1]>it[0]).sort((a,b)=>a[0]-b[0]).map(it=>[it[0],it[1],it[2],txt.slice(it[0],it[1])]);
+  if(L.length) HL[k]=L; else delete HL[k]; store.set(KEY+"-hl",HL); }
+function selBlocks(){ const r=curRange(); if(!r) return []; const out=[];
+  hlBlocks().forEach(b=>{ if(!r.intersectsNode(b)||!b.getClientRects().length) return;
+    const s=b.contains(r.startContainer)?offIn(b,r.startContainer,r.startOffset):0, e=b.contains(r.endContainer)?offIn(b,r.endContainer,r.endOffset):blockText(b).length;
+    if(e>s&&blockText(b).slice(s,e).trim()) out.push([b,s,e]); }); return out; }
+function hlAct(ty){ for(const [b,s,e] of selBlocks()){ addHL(b.dataset.hk,s,e,ty,blockText(b)); applyHL(b); } const sel=getSelection(); if(sel) sel.removeAllRanges(); $("#hltools").hidden=true; }
+function hlTools(){ const T=$("#hltools"), bl=selBlocks(); if(!bl.length){ T.hidden=true; return; }
+  const rr=curRange().getBoundingClientRect(); T.hidden=false; const w=T.offsetWidth, h=T.offsetHeight;
+  let top=rr.top-h-8; if(top<8) top=rr.bottom+8; T.style.top=top+"px"; T.style.left=Math.min(Math.max(8,rr.left+rr.width/2-w/2),innerWidth-w-8)+"px"; }
+(function(){ const T=$("#hltools");
+  T.addEventListener("mousedown",e=>e.preventDefault());
+  T.addEventListener("click",e=>{ const b=e.target.closest("button[data-a]"); if(b) hlAct(b.dataset.a); });
+  document.addEventListener("mouseup",e=>{ if(e.target.closest&&e.target.closest("#hltools,#lb")) return; setTimeout(hlTools,0); });
+  document.addEventListener("keyup",e=>{ if(e.shiftKey) hlTools(); });
+  document.addEventListener("selectionchange",()=>{ if(!T.hidden&&!curRange()) T.hidden=true; });
+  window.addEventListener("scroll",()=>{ if(!T.hidden) hlTools(); },{passive:true});
+  document.addEventListener("keydown",e=>{ if(T.hidden||e.metaKey||e.ctrlKey||e.altKey||/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||"")) return;
+    const a={h:"y",b:"b",u:"u",e:"x"}[e.key.toLowerCase()]; if(a){ hlAct(a); e.preventDefault(); } });
+  const hc=$("#hlclear"); let arm=0;
+  hc.onclick=function(){ if(!Object.keys(HL).length){ this.textContent="No highlights yet"; setTimeout(()=>this.textContent="Clear highlights",1600); return; }
+    if(!arm){ arm=1; this.textContent="Click again to remove all highlights"; setTimeout(()=>{ arm=0; this.textContent="Clear highlights"; },3500); return; }
+    arm=0; Object.keys(HL).forEach(k=>delete HL[k]); store.set(KEY+"-hl",HL); hlBlocks().forEach(b=>{ if(b.querySelector(HLSEL)) unwrapHL(b); }); this.textContent="Clear highlights"; };
+})();
 // ---- interactions
 $("#body").addEventListener("click",e=>{
   const tb=e.target.closest(".t2btn"); if(tb){ const w=tb.parentElement, bd=w.querySelector(".t2body"), open=bd.hidden;   // opens/closes in place; no scrolling
     bd.hidden=!open; w.classList.toggle("open",open); tb.setAttribute("aria-expanded",open); if(open) T2[w.dataset.k]=1; else delete T2[w.dataset.k]; store.set(KEY+"-t2",T2); return; }
   const el=e.target.closest(".q"); if(!el) return; const q=byId[el.dataset.id];
-  const o=e.target.closest(".opt"); if(o&&!o.disabled){ const i=+o.dataset.i; done[q.id]=i; store.set(KEY+"-done",done); answer(el,q,i); score(); return; }
+  const o=e.target.closest(".opt"); if(o&&!o.disabled){ const i=+o.dataset.i; done[q.id]=i; store.set(KEY+"-done",done); if(first[q.id]==null){ first[q.id]=q.a.includes(i)?1:0; store.set(KEY+"-first",first); } answer(el,q,i); score(); return; }
   if(e.target.closest(".again")){ delete done[q.id]; store.set(KEY+"-done",done); resetCard(el,q,true); store.set(KEY+"-ord",ord); score(); return; }
   const s=e.target.closest(".star"); if(s){ const on=!stars[q.id]; if(on) stars[q.id]=1; else delete stars[q.id]; store.set(KEY+"-stars",stars);
     s.setAttribute("aria-pressed",on); s.textContent=on?"★":"☆"; el.classList.toggle("starred",on); return; }
@@ -300,7 +387,7 @@ $("#body").addEventListener("click",e=>{
 });
 let armed=null;
 function clearAll(btn){ if(armed!==btn){ armed=btn; const t=btn.textContent; btn.textContent="Tap again to clear every answer"; setTimeout(()=>{ if(armed===btn){ armed=null; btn.textContent=t; } },4000); return; }
-  armed=null; done={}; store.set(KEY+"-done",done); ord={}; D.q.forEach(q=>{ if(!fixedOrder(q)) ord[q.id]=shuffled(q); }); store.set(KEY+"-ord",ord);
+  armed=null; done={}; store.set(KEY+"-done",done); first={}; store.set(KEY+"-first",first); ord={}; D.q.forEach(q=>{ if(!fixedOrder(q)) ord[q.id]=shuffled(q); }); store.set(KEY+"-ord",ord);
   document.querySelectorAll(".q").forEach(el=>resetCard(el,byId[el.dataset.id],false));
   nq={}; store.set(KEY+"-nq",nq); document.querySelectorAll(".nbody").forEach(b=>{ if(b.shadowRoot) b.shadowRoot.querySelectorAll(".q").forEach(nReset); });
   $("#reset").textContent="Clear my answers"; $("#reset2").textContent="Clear my answers"; score(); }
