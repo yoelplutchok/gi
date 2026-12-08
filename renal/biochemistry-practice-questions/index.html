@@ -237,7 +237,7 @@ mark.hl{background:#FFE36E;color:inherit;border-radius:2px;padding:0 1px;box-dec
 </main>
 <div class="floatbar"><span class="floatscore" id="fscore" hidden></span><button class="btn floatreset" id="reset2" type="button" hidden>Clear my answers</button></div>
 
-<script src="data.js?v=6d532a5b"></script>
+<script src="data.js?v=88bb6967"></script>
 <script>
 (function(){
 const D=window.PDQ, KEY="renalbioxm";
@@ -311,7 +311,7 @@ const T2=store.get(KEY+"-t2")||{};
 const QO=store.get(KEY+"-qo")||{};   // which topics have their Questions dropdown open
 const core=D.q.filter(q=>q.t!==2), nmore=D.q.length-core.length, num={};
 core.forEach((q,i)=>num[q.id]=i+1);
-$("#tally").innerHTML=`<span><b>${core.length}</b> questions</span><span><b>${D.secs.reduce((a,s)=>a+s.subs.length,0)}</b> topics</span><span><b>${core.filter(q=>q.mp).length}</b> with a metabolic map note</span>`;
+$("#tally").innerHTML=`<span><b>${core.length}</b> questions</span>${nmore?`<span><b>${nmore}</b> more in the dropdowns</span>`:""}<span><b>${D.secs.reduce((a,s)=>a+s.subs.length,0)}</b> topics</span><span><b>${core.filter(q=>q.mp).length}</b> with a metabolic map note</span>`;
 let toc="<h3>Topics</h3><ol>", html="";
 D.secs.forEach((S,si)=>{
   const qs=D.q.filter(q=>q.sec===S.k); if(!qs.length) return; const nc=qs.filter(q=>q.t!==2).length;
