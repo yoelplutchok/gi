@@ -218,7 +218,7 @@ mark.hl{background:#FFE36E;color:inherit;border-radius:2px;padding:0 1px;box-dec
 </main>
 <div class="floatbar"><span class="floatscore" id="fscore" hidden></span><button class="btn floatreset" id="reset2" type="button" hidden>Clear my answers</button></div>
 
-<script src="data.js?v=02b492aa"></script>
+<script src="data.js?v=70e6f731"></script>
 <script>
 (function(){
 const D=window.PDQ, KEY="renalphysxm";
@@ -288,7 +288,7 @@ let toc="<h3>Topics</h3><ol>", html="";
 D.secs.forEach((S,si)=>{
   const qs=D.q.filter(q=>q.sec===S.k); if(!qs.length) return; const nc=qs.filter(q=>q.t!==2).length;
   toc+=`<li><a href="#s-${S.k}"><span class="id">${si+1}</span>${esc(S.t)}</a><span class="n">${nc}</span><span class="subs">${S.subs.map(u=>`<a href="#u-${u.k}">${esc(u.t)}</a>`).join('<span class="dot">·</span>')}</span></li>`;
-  html+=`<section class="sec" id="s-${S.k}"><div class="sechead"><h2><span class="id">${si+1}</span>${esc(S.t)}</h2><span class="n"><span class="sc" data-k="${S.k}"></span>${nc} questions${qs.length>nc?` · ${qs.length-nc} more`:""}</span></div>`;
+  html+=`<section class="sec" id="s-${S.k}"><div class="sechead"><h2><span class="id">${si+1}</span>${esc(S.t)}</h2><span class="n"><span class="sc" data-k="${S.k}"></span>${nc?`${nc} question${nc>1?"s":""}`:""}${qs.length>nc?`${nc?" · ":""}${qs.length-nc} more`:""}</span></div>`;
   S.subs.forEach(u=>{ const uq=qs.filter(q=>q.sub===u.k); if(!uq.length) return;
     const uc=uq.filter(q=>q.t!==2), um=uq.filter(q=>q.t===2);
     const N=(D.notes||{})[u.k]||[]; const nh=N.length?`<details class="notes" data-k="${u.k}"><summary>Notes <span>${N.map(x=>esc(x.t)).join(" · ")}</span></summary><div class="nbody"></div></details>`:"";
@@ -296,8 +296,8 @@ D.secs.forEach((S,si)=>{
     const nr=um.filter(q=>q.kind==="repeat").length, nh2=um.filter(q=>q.kind==="harder").length, nn=um.length-nr-nh2;
     const kinds=[nr?nr+" similar":"",nh2?nh2+" harder":"",nn?nn+" other point"+(nn>1?"s":""):""].filter(Boolean).join(", ");
     const more=um.length?`<div class="t2${T2[u.k]?" open":""}" data-k="${u.k}"><button class="t2btn" type="button" aria-expanded="${!!T2[u.k]}">More questions on this topic <span class="t2n">${um.length} · ${kinds}</span></button><div class="t2body"${T2[u.k]?"":" hidden"}>${um.map((q,i)=>card(q,"More "+(i+1),tag(q))).join("")}</div></div>`:"";
-    const rng=uc.length>1?`Questions ${num[uc[0].id]}–${num[uc[uc.length-1].id]}`:`Question ${num[uc[0].id]}`;
-    html+=`<div class="sub" id="u-${u.k}"><div class="subhead"><h3>${esc(u.t)}</h3><span class="n">${rng}${um.length?` · ${um.length} more`:""}</span></div>${nh}${uc.length?`<details class="qlist" data-k="${u.k}"${QO[u.k]?" open":""}><summary>${uc.length>1?"Questions":"Question"} <span>${rng.replace(/^Questions? /,"")}${uc.length>1?` (${uc.length})`:""}</span></summary><div class="qbody">${uc.map(q=>card(q,num[q.id])).join("")}${more}</div></details>`:more}</div>`; });
+    const rng=uc.length>1?`Questions ${num[uc[0].id]}–${num[uc[uc.length-1].id]}`:uc.length?`Question ${num[uc[0].id]}`:"";
+    html+=`<div class="sub" id="u-${u.k}"><div class="subhead"><h3>${esc(u.t)}</h3><span class="n">${rng}${um.length?`${rng?" · ":""}${um.length} more`:""}</span></div>${nh}${uc.length?`<details class="qlist" data-k="${u.k}"${QO[u.k]?" open":""}><summary>${uc.length>1?"Questions":"Question"} <span>${rng.replace(/^Questions? /,"")}${uc.length>1?` (${uc.length})`:""}</span></summary><div class="qbody">${uc.map(q=>card(q,num[q.id])).join("")}${more}</div></details>`:more}</div>`; });
   html+=`</section>`; });
 $("#toc").innerHTML=toc+"</ol>"; $("#body").innerHTML=html;
 document.querySelectorAll(".stem[data-hk]").forEach(b=>{ if(HL[b.dataset.hk]) applyHL(b); });
