@@ -152,6 +152,8 @@ section.sec{scroll-margin-top:env(safe-area-inset-top,0px)}
 .t2body{border-left:3px solid var(--rule-2);padding-left:14px;margin:6px 0 0 4px}
 .t2body .q:last-child{border-bottom:0}
 .t2body .qn{color:var(--ink-3);font-weight:600}
+.t2+.t2{margin-top:8px}
+.t2.less>.t2btn{color:var(--ink-2);border-color:var(--rule-2)}
 .like{font-family:var(--sans);font-size:.72rem;font-weight:600;color:var(--accent);border:1px dashed var(--accent);border-radius:999px;padding:0 8px;white-space:nowrap}
 .like.other{color:var(--ink-3);border-color:var(--rule-2)}
 .foot{font-family:var(--sans);font-size:.8rem;color:var(--ink-3);margin-top:40px;border-top:1px solid var(--rule);padding-top:12px}
@@ -218,7 +220,7 @@ mark.hl{background:#FFE36E;color:inherit;border-radius:2px;padding:0 1px;box-dec
 </main>
 <div class="floatbar"><span class="floatscore" id="fscore" hidden></span><button class="btn floatreset" id="reset2" type="button" hidden>Clear my answers</button></div>
 
-<script src="data.js?v=f23e8dd7"></script>
+<script src="data.js?v=5e90bd05"></script>
 <script>
 (function(){
 const D=window.PDQ, KEY="renalphysxm";
@@ -295,7 +297,8 @@ D.secs.forEach((S,si)=>{
     const tag=q=>q.like&&num[q.like]?`<span class="like" title="Tests the same point as question ${num[q.like]}">Same idea as ${num[q.like]}</span>`:(q.kind==="harder"?`<span class="like" title="A trickier version${q.like&&num[q.like]?" of question "+num[q.like]:""}">Harder${q.like&&num[q.like]?" version of "+num[q.like]:""}</span>`:(q.kind==="niche"?`<span class="like other" title="A less central point">Other point</span>`:""));
     const nr=um.filter(q=>q.kind==="repeat").length, nh2=um.filter(q=>q.kind==="harder").length, nn=um.length-nr-nh2;
     const kinds=[nr?nr+" similar":"",nh2?nh2+" harder":"",nn?nn+" other point"+(nn>1?"s":""):""].filter(Boolean).join(", ");
-    const more=um.length?`<div class="t2${T2[u.k]?" open":""}" data-k="${u.k}"><button class="t2btn" type="button" aria-expanded="${!!T2[u.k]}">More questions on this topic <span class="t2n">${um.length} · ${kinds}</span></button><div class="t2body"${T2[u.k]?"":" hidden"}>${um.map((q,i)=>card(q,"More "+(i+1),tag(q))).join("")}</div></div>`:"";
+    const blk=(arr,key,label,pre,cls)=>{ if(!arr.length) return ""; const r=arr.filter(q=>q.kind==="repeat").length, o=arr.length-r; const kd=[r?r+" similar":"",o?o+" other point"+(o>1?"s":""):""].filter(Boolean).join(", "); return `<div class="t2${cls}${T2[key]?" open":""}" data-k="${key}"><button class="t2btn" type="button" aria-expanded="${!!T2[key]}">${label} <span class="t2n">${arr.length} · ${kd}</span></button><div class="t2body"${T2[key]?"":" hidden"}>${arr.map((q,i)=>card(q,pre+" "+(i+1),tag(q))).join("")}</div></div>`; };
+    const more=blk(um.filter(q=>q.imp),u.k,"More questions, more important","More","")+blk(um.filter(q=>!q.imp),u.k+"~2","More questions, less important","Extra"," less");
     const rng=uc.length>1?`Questions ${num[uc[0].id]}–${num[uc[uc.length-1].id]}`:uc.length?`Question ${num[uc[0].id]}`:"";
     html+=`<div class="sub" id="u-${u.k}"><div class="subhead"><h3>${esc(u.t)}</h3><span class="n">${rng}${um.length?`${rng?" · ":""}${um.length} more`:""}</span></div>${nh}${uc.length?`<details class="qlist" data-k="${u.k}"${QO[u.k]?" open":""}><summary>${uc.length>1?"Questions":"Question"} <span>${rng.replace(/^Questions? /,"")}${uc.length>1?` (${uc.length})`:""}</span></summary><div class="qbody">${uc.map(q=>card(q,num[q.id])).join("")}${more}</div></details>`:more}</div>`; });
   html+=`</section>`; });
